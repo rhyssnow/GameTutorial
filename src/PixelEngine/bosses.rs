@@ -1,7 +1,7 @@
 use std::time::Instant;
 use sdl3::render::{FRect, Texture, WindowCanvas};
 use sdl3::video::Window;
-use rand::random;
+
 use crate::PixelEngine::basic::{mainCharacter, meshBox, swordAttack};
 use crate::PixelEngine::{asPositive, damageMaincharacter, hitboxDetector, movementCalculator};
 
@@ -71,6 +71,7 @@ impl boss {
         if !self.render{
             return;
         }
+        println!("rY: {}", self.y);
         self.hitbox = FRect::new(
             (self.x - meshBox.x) * 6.0,
             (self.y - meshBox.y) * 6.0,
@@ -92,6 +93,8 @@ impl boss {
         self.hitbox.x -= self.hitbox.w / 2.0;
         self.hitbox.y -= self.hitbox.h / 2.0;
 
+        println!("hY: {}\n", self.hitbox.y);
+
         renderer.copy(&textureVec[self.texturePos], rectSet[self.walkingPhase], self.hitbox).unwrap();
 
         self.sword.render(renderer, self.hitbox, textureVec)
@@ -111,8 +114,10 @@ impl boss {
         }
     }
     pub fn updatePosition(&mut self, x: f32, y: f32, backgroundTexture: &Texture) {
+        println!("y: {}", y);
         self.x += x;
         self.y += y;
+        println!("total y: {} \n", self.y);
 
         if self.x < 0.0 {
             self.x = 0.0;

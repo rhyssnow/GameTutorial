@@ -1,6 +1,6 @@
 {
   "protectorKnight": {
-    "boss" : "protectorKnight", "health":  30.0, "damage": 2.0, "up" : [
+    "boss" : "protectorKnight", "health":  18.0, "damage": 2.0, "up" : [
       {"x" : 17.0, "y" : 30.0, "w" : 15.0, "h" : 29.0},
       {"x" : 33.0, "y" : 30.0, "w" : 15.0, "h" : 29.0}
     ], "down" : [

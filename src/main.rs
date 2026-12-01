@@ -135,16 +135,3 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
     }
 }
 
-/*fn gameOverInput (running: &mut bool) {
-    let mut eventPump = sdl3::init().unwrap().event_pump().unwrap();
-
-    for event in eventPump.poll_iter() {
-        use sdl3::event::Event;
-        match event {
-            Event::Quit { .. } =>  {
-                *running = false;
-            }
-            _ => {}
-        }
-    }
-}*/
