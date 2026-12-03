@@ -10,6 +10,15 @@
       {"triggerType": "setNewRespawn", "x": 225, "y": 947, "w": 76, "h": 53,"strings": ["null"]},
       {"triggerType": "setNewRespawn", "x": 773, "y": 380, "w": 210, "h": 33,"strings": ["null"]},
       {"triggerType": "setNewRespawn", "x": 748, "y": 560, "w": 233, "h": 29,"strings": ["null"]},
+
+      {"triggerType": "tutorialHint", "x": 191, "y": 135, "w": 152, "h": 116,"strings": ["Use WASD to move"]},
+      {"triggerType": "tutorialHint", "x": 388, "y": 164, "w": 73, "h": 76,"strings": ["Press X to attack"]},
+      {"triggerType": "tutorialHint", "x": 607, "y": 176, "w": 116, "h": 74,"strings": ["Press Space to jump"]},
+      {"triggerType": "tutorialHint", "x": 783, "y": 338, "w": 198, "h": 63,"strings": ["Use the arrow keys to change direction"]},
+      {"triggerType": "tutorialHint", "x": 773, "y": 408, "w": 205, "h": 50,"strings": ["Press shift to sprint"]},
+      {"triggerType": "tutorialHint", "x": 460, "y": 885, "w": 37, "h": 29,"strings": ["Hint: Sprint while jumping to go further"]},
+
+
       {"triggerType": "impassable", "x": 214, "y": 26, "w": 49, "h": 27,"strings": [
         "enemies",
         "character",

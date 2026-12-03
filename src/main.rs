@@ -3,6 +3,9 @@
 
 mod PixelEngine;
 
+use std::fs;
+use std::fs::File;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 use sdl3::pixels::Color;
@@ -10,6 +13,7 @@ use sdl3::render::{create_renderer, WindowCanvas, FRect, Texture};
 use sdl3::surface::Surface;
 use sdl3::timer::delay;
 use sdl3::video::Window;
+use serde_json::Value;
 use crate::PixelEngine::basic::mainCharacter;
 use crate::PixelEngine::pixelEngine;
 use crate::PixelEngine::parse::{createEnvironmentFromJson, loadSaveFromJson};
@@ -24,8 +28,8 @@ fn main() {
     renderer.clear();
     renderer.present();
 
-    //let content = fs::read_to_string(&"src/Metadata/initialSave.json").unwrap();
-    //let data: Value = serde_json::from_str(&content).unwrap();
+    let content = fs::read_to_string(&"src/Metadata/initialSave.json").unwrap();
+    let data: Value = serde_json::from_str(&content).unwrap();
     //let mut file = File::create("src/Metadata/save.json").unwrap();
     //file.write_all(serde_json::to_string(&data).unwrap().as_bytes()).unwrap();
     while running {
@@ -95,6 +99,9 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
         pixelEngine.input(window, &textureVec, running);
         pixelEngine.render(&textureVec, renderer, &window);
         pixelEngine.update(&mut textureVec, renderer, window, running, &mut parentFunc);
+
+        renderer.present();
+        renderer.clear();
 
         let mut elapsed = now.elapsed().as_nanos() as f32 / 1000000000.0;
         if elapsed.floor() > 16.0 {

@@ -67,7 +67,7 @@ fn hintSetup (textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, messag
 }
 
 fn tutorialHint (message: &String, hitbox: FRect, time: &mut Instant, renderer: &mut WindowCanvas, window: &Window, position: usize, textureVec: &mut Vec<Texture>, mainCharacter: &mut mainCharacter, bools: &mut Vec<bool>) {
-    let h = 35.0;
+    let h = 55.0;
     let w = h*0.4*message.len() as f32;
     let y = window.size_in_pixels().1 as f32 - 20.0 - h;
     let x = (window.size_in_pixels().0 as f32 - w)/2.0;
@@ -247,7 +247,7 @@ fn setNewRespawn (area: FRect, mainCharacter: &mut mainCharacter, meshBox: &mut 
 fn loadNewArea (file: String, area: FRect, meshBox: &meshBox, renderer: &mut WindowCanvas, window: &mut Window, mainCharacter: &mut mainCharacter, textureVec: &mut Vec<Texture>, running: &mut bool, parentFunc: &mut bool) {
     if hitboxDetector(mainCharacter.hitBox, area) {
         let startX: f32;
-        if area.x > textureVec[3].width() as f32 - 10.0 {
+        if area.x > textureVec[meshBox.texturePos].width() as f32 - 10.0 {
             startX = 0.0;
             mainCharacter.x = -12.0;
         } else if area.x < 10.0 {
@@ -258,7 +258,7 @@ fn loadNewArea (file: String, area: FRect, meshBox: &meshBox, renderer: &mut Win
         }
 
         let startY: f32;
-        if area.y > textureVec[3].height() as f32 - 10.0 {
+        if area.y > textureVec[meshBox.texturePos].height() as f32 - 10.0 {
             startY = 0.0;
             mainCharacter.y = -40.0;
         } else if area.y < 10.0 {

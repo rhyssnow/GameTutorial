@@ -7,6 +7,8 @@
       {"triggerType":  "newArea", "x": 1003, "y": 747, "w": 0, "h": 170,"strings": [
         "tutorialThree"
       ]},
+      {"triggerType": "tutorialHint", "x": 778, "y": 764, "w": 91, "h": 96,"strings": ["Press F to interact"]},
+
       {"triggerType":  "impassable", "x": 201, "y": 1, "w": 13, "h": 9,"strings": [
         "enemies",
         "character",
@@ -992,7 +994,6 @@
         "character",
         "bosses"
       ]}
-
     ], "hazards" : [
 
     ]}

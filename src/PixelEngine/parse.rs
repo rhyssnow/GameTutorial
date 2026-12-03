@@ -58,12 +58,13 @@ pub fn createEnvironmentFromJson (file: PathBuf, trueTextureVec: &mut Vec<Textur
             hazardVec.push(hazard::new(hazard["damage"].as_f64().unwrap() as f32, hazardArea));
         }
     }
-    meshBox = meshBox::new(0.0, 0.0, 0.0, 0.0);
+    meshBox = meshBox::new(0.0, 0.0, 0.0, 0.0, 1+trueTextureVec.len());
 
     let content = fs::read_to_string(Path::new("src/Metadata/enemies.json")).unwrap();
     let enemyData: Value = serde_json::from_str(&content).unwrap();
+    let mut texturePos = trueTextureVec.len() + textureVec.len();
 
-    let mut texturePos = 5;
+
     for enemy in data["enemies"].as_array().unwrap() {
         for enemyType in enemyData[enemy["enemyType"].as_str().unwrap().to_string()].as_array().unwrap() {
             let mut up = Vec::new();

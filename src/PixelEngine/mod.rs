@@ -323,9 +323,6 @@ impl pixelEngine {
         self.mainCharacter.stats.render(renderer);
 
         renderer.copy(&textureVec[1], None, crestRenderArea).unwrap();
-
-        renderer.present();
-        renderer.clear();
     }
 
 }
