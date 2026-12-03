@@ -1,4 +1,6 @@
+use std::path::Path;
 use std::time::Instant;
+use sdl3::pixels::Color;
 use sdl3::render::{FRect, Texture, WindowCanvas};
 use sdl3::video::Window;
 use crate::gameLoop;
@@ -10,11 +12,22 @@ use crate::PixelEngine::bosses::boss;
 pub struct trigger {
     triggerType: String,
     area: FRect,
-    strings: Vec<String>
+    strings: Vec<String>,
+    time: Instant,
+    position: usize
 }
 
 impl trigger {
-    pub fn new(triggerType: String, area: FRect, strings: Vec<String>) -> trigger { trigger{triggerType, area, strings}}
+    pub fn new(triggerType: String, area: FRect, strings: Vec<String>, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas) -> trigger {
+        let mut position = 0;
+        match triggerType.as_str() {
+            "tutorialHint" => {
+                position = hintSetup(textureVec, renderer, strings.get(0).unwrap().clone());
+            }
+            _ => {}
+        }
+        trigger{triggerType, area, strings, time: Instant::now(), position}
+    }
     pub fn trigger(&mut self, meshBox: &mut meshBox, mainCharacter: &mut mainCharacter, enemies: &mut Vec<enemy>, bosses: &mut Vec<boss>, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, alive: &mut bool) {
         let hitbox = FRect::new(
             (self.area.x - meshBox.x) * 6.0,
@@ -28,8 +41,39 @@ impl trigger {
             "impassableOneWay" => impassableOneWay(mainCharacter, hitbox, enemies, bosses, meshBox, &self.strings),
             "setNewRespawn" => setNewRespawn(hitbox, mainCharacter, meshBox),
             "newArea" => loadNewArea(self.strings[0].clone(), hitbox, meshBox, renderer, window, mainCharacter, textureVec, running, alive),
+            "tutorialHint" => tutorialHint(self.strings.get(0).unwrap(), hitbox, self.time, renderer, window, self.position, textureVec, mainCharacter),
             _ => {}
         }
+    }
+}
+
+fn hintSetup (textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, message: String) -> usize {
+    let vecLength = textureVec.len();
+
+    let path = Path::new("src/Assets/DovesTypeText-Regular.ttf"); //here
+    let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
+    let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
+
+    let textSurface = font.render(message.as_str()).blended(Color::RGB(255, 255, 255)).unwrap();
+    textureVec.push(renderer.create_texture_from_surface(&textSurface).unwrap());
+
+    vecLength
+}
+
+fn tutorialHint (message: &String, hitbox: FRect, time: Instant, renderer: &mut WindowCanvas, window: &Window, position: usize, textureVec: &mut Vec<Texture>, mainCharacter: &mut mainCharacter) {
+    let h = 35.0;
+    let w = h*0.4*message.len() as f32;
+    let y = window.size_in_pixels().1 as f32 - 20.0 - h;
+    let x = (window.size_in_pixels().0 as f32 - w)/2.0;
+
+    let textHitbox = FRect::new(
+        x,
+        y,
+        w,
+        h
+    );
+    if hitboxDetector(hitbox, mainCharacter.hitBox) {
+        renderer.copy(textureVec.get(position).unwrap(), None, textHitbox).unwrap();
     }
 }
 

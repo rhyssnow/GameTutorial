@@ -9,7 +9,6 @@ pub mod basic;
 pub mod bosses;
 pub mod objects;
 
-use std::f32::NAN;
 use std::time::Instant;
 use sdl3::render::{FRect, Texture, WindowCanvas};
 use sdl3::keyboard::Scancode;

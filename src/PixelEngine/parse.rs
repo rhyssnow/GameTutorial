@@ -1,5 +1,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use sdl3::render::{Texture, WindowCanvas};
 use serde_json::Value;
 use sdl3::render::FRect;
 use crate::PixelEngine::attack::attacks;
@@ -19,7 +20,7 @@ pub fn loadSaveFromJson () -> (mainCharacter, String, f32, f32) {
     (mainCharacter, path.to_string(), data["x"].as_f64().unwrap() as f32, data["y"].as_f64().unwrap() as f32)
 }
 
-pub fn createEnvironmentFromJson (file: PathBuf) -> (Vec<String>, meshBox, Vec<enemy>, Vec<trigger>, Vec<hazard>, Vec<object>, Vec<boss>) {
+pub fn createEnvironmentFromJson (file: PathBuf, trueTextureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas) -> (Vec<String>, meshBox, Vec<enemy>, Vec<trigger>, Vec<hazard>, Vec<object>, Vec<boss>) {
     let mut meshBox: meshBox;
     let mut textureVec = Vec::new();
     let mut enemies = Vec::new();
@@ -45,7 +46,7 @@ pub fn createEnvironmentFromJson (file: PathBuf) -> (Vec<String>, meshBox, Vec<e
             for string in trigger["strings"].as_array().unwrap() {
                 strings.push(string.as_str().unwrap().to_string());
             }
-            triggerVec.push(trigger::new(trigger["triggerType"].as_str().unwrap().to_string(), triggerArea, strings));
+            triggerVec.push(trigger::new(trigger["triggerType"].as_str().unwrap().to_string(), triggerArea, strings, trueTextureVec, renderer));
         }
         for hazard in meshBox["hazards"].as_array().unwrap() {
             let hazardArea = FRect::new(
