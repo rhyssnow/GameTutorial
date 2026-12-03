@@ -5,7 +5,7 @@ use sdl3::render::{FRect, Texture, WindowCanvas};
 use sdl3::video::Window;
 use crate::gameLoop;
 use crate::PixelEngine::basic::{enemy, mainCharacter, meshBox};
-use crate::PixelEngine::{hitboxDetector, movementCalculator};
+use crate::PixelEngine::{hitboxDetector};
 use crate::PixelEngine::bosses::boss;
 
 #[derive(Clone)]
@@ -44,7 +44,7 @@ impl trigger {
             "impassableOneWay" => impassableOneWay(mainCharacter, hitbox, enemies, bosses, meshBox, &self.strings),
             "setNewRespawn" => setNewRespawn(hitbox, mainCharacter, meshBox),
             "newArea" => loadNewArea(self.strings[0].clone(), hitbox, meshBox, renderer, window, mainCharacter, textureVec, running, alive),
-            "tutorialHint" => tutorialHint(self.strings.get(0).unwrap(), hitbox, self.time, renderer, window, self.position, textureVec, mainCharacter, &mut self.bools),
+            "tutorialHint" => tutorialHint(self.strings.get(0).unwrap(), hitbox, &mut self.time, renderer, window, self.position, textureVec, mainCharacter, &mut self.bools),
             _ => {}
         }
     }
@@ -66,7 +66,7 @@ fn hintSetup (textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, messag
     vecLength
 }
 
-fn tutorialHint (message: &String, hitbox: FRect, time: Instant, renderer: &mut WindowCanvas, window: &Window, position: usize, textureVec: &mut Vec<Texture>, mainCharacter: &mut mainCharacter, bools: &mut Vec<bool>) {
+fn tutorialHint (message: &String, hitbox: FRect, time: &mut Instant, renderer: &mut WindowCanvas, window: &Window, position: usize, textureVec: &mut Vec<Texture>, mainCharacter: &mut mainCharacter, bools: &mut Vec<bool>) {
     let h = 35.0;
     let w = h*0.4*message.len() as f32;
     let y = window.size_in_pixels().1 as f32 - 20.0 - h;
@@ -78,7 +78,12 @@ fn tutorialHint (message: &String, hitbox: FRect, time: Instant, renderer: &mut 
         w,
         h
     );
-    if hitboxDetector(hitbox, mainCharacter.hitBox) && bools[1] {
+
+    if !bools[0] {
+        *time = Instant::now();
+    }
+
+    if hitboxDetector(hitbox, mainCharacter.hitBox) && bools[1] && time.elapsed().as_secs() < 5 {
         bools[0] = true;
         renderer.copy(textureVec.get(position).unwrap(), None, textHitbox).unwrap();
     }
