@@ -2,6 +2,7 @@
 #![allow(non_snake_case)]
 
 mod PixelEngine;
+mod PixelUI;
 
 use std::fs;
 use std::fs::File;
@@ -17,6 +18,7 @@ use serde_json::Value;
 use crate::PixelEngine::basic::mainCharacter;
 use crate::PixelEngine::pixelEngine;
 use crate::PixelEngine::parse::{createEnvironmentFromJson, loadSaveFromJson};
+use crate::PixelUI::pixelUI;
 
 fn main() {
     let mut running = true;
@@ -53,6 +55,21 @@ fn main() {
         let save = loadSaveFromJson();
 
         gameLoop(&mut renderer, &mut window, &mut textureVec, save.0, save.1, save.2, save.3, &mut running);
+    }
+}
+
+fn UILoop (renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &mut Vec<Texture>,running: &mut bool) {
+    let mut pixelUI = pixelUI::new();
+    
+    
+    
+    while *running && !pixelUI.start {
+        pixelUI.input();
+        pixelUI.update();
+        pixelUI.render();
+        
+        renderer.present();
+        renderer.clear()
     }
 }
 

@@ -21,12 +21,12 @@ pub struct object{
 
 impl object{
     pub fn new(area: FRect, areaOfEffect: FRect, objectType: String, textureRect: Vec<FRect>, texturePosition: usize) -> object{object{area, areaOfEffect, objectType, textureRect, texturePosition, animationState: 0, timeSinceStateChange: Instant::now()}}
-    pub fn render(&mut self, renderer: &mut WindowCanvas, meshBox: &meshBox, textureVec: &Vec<Texture>, window: &Window){
+    pub fn render(&mut self, renderer: &mut WindowCanvas, meshBox: &meshBox, textureVec: &Vec<Texture>, window: &Window, mainCharacter: &mainCharacter){
         let renderArea = FRect::new((self.area.x - meshBox.x) * 6.0, (self.area.y - meshBox.y) * 6.0, self.area.w * 6.0, self.area.h * 6.0);
 
         renderer.copy(&textureVec[self.texturePosition], self.textureRect[self.animationState], renderArea).unwrap();
         match self.objectType.as_str(){
-            "litBeacon" => litBeaconRender(self.areaOfEffect, window, renderer),
+            "litBeacon" => litBeaconRender(self.areaOfEffect, window, renderer, &mut self.textureRect, mainCharacter, meshBox),
             _ => {}
         }
     }
@@ -64,6 +64,14 @@ fn litBeaconInput (areaOfEffect: FRect, mainCharacter: &mainCharacter, window: &
     }
 }
 
-fn litBeaconRender (areaOfEffect: FRect, window: &Window, renderer: &mut WindowCanvas) {
-
+fn litBeaconRender (areaOfEffect: FRect, window: &Window, renderer: &mut WindowCanvas, textureRect: &mut Vec<FRect>, mainCharacter: & mainCharacter, meshBox: & meshBox) {
+    let hitbox = FRect::new((areaOfEffect.x - meshBox.x) * 6.0, (areaOfEffect.y - meshBox.y) * 6.0, areaOfEffect.w * 6.0, areaOfEffect.h * 6.0);
+    for frect in textureRect {
+        if hitboxDetector(hitbox, mainCharacter.hitBox) {
+            frect.y = 52.0;
+        }
+        else {
+            frect.y = 3.0;
+        }
+    }
 }

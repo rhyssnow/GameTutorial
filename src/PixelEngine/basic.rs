@@ -12,8 +12,8 @@ use crate::PixelEngine::roam::roamPattern;
 pub struct meshBox {
     pub x: f32,
     pub y: f32,
-    width: f32,
-    height: f32,
+    pub width: f32,
+    pub height: f32,
     pub endOfDirection: Vec<String>,
     pub texturePos: usize,
     pub respawnCoords: (f32, f32),

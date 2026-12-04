@@ -312,7 +312,7 @@ impl pixelEngine {
                     0 => self.mainCharacter.render(textureVec, renderer),
                     1 => self.enemies[thing.0].render(textureVec, renderer, &mut self.meshBox),
                     2 => self.bosses[thing.0].render(textureVec, renderer, &mut self.meshBox),
-                    3 => self.objects[thing.0].render(renderer, &self.meshBox, textureVec, window),
+                    3 => self.objects[thing.0].render(renderer, &self.meshBox, textureVec, window, &self.mainCharacter),
                     _ => {}
                 }
             }
