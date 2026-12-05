@@ -64,8 +64,6 @@ impl pixelUI {
                 let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
                 let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
 
-
-
                 let h = 330.0;
                 let w = h*0.4*6.0;
                 let y = -30.0 ;

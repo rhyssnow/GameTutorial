@@ -116,11 +116,11 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
     let mut meshBox = environment.1;
     meshBox.x = startX;
     if meshBox.x == -1.0{
-        meshBox.x = (textureVec[3].width() - window.size_in_pixels().0 / 6) as f32
+        meshBox.x = textureVec[meshBox.texturePos].width() as f32 - window.size_in_pixels().0 as f32 / 6.0;
     }
     meshBox.y = startY;
     if meshBox.y == -1.0{
-        meshBox.y = (textureVec[3].height() - window.size_in_pixels().1 / 6) as f32
+        meshBox.y =  textureVec[meshBox.texturePos].height() as f32 - window.size_in_pixels().1 as f32 / 6.0;
     }
     meshBox.respawnCoords = (startX, startY);
 
