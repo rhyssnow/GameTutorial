@@ -235,7 +235,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                     damageMaincharacter(mainCharacter, window, boss.sword.hitBox, boss.damage * 1.25, alive);
                 }
                 else {
-                    if boss.sword.swingCooldown.elapsed().as_millis() > 400 {
+                    if boss.sword.swingCooldown.elapsed().as_millis() > 500 {
                         boss.sword.swingPhase = 0;
                         boss.sword.swingPhaseFloat = 0.0;
                         boss.sword.direction = boss.direction.clone();
@@ -365,7 +365,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                     }
                 }
                 else {
-                    let speed = 2.5;
+                    let speed = 2.0;
                     boss.speed = speed;
 
                     let m = movementCalculator(dx, dy, speed);

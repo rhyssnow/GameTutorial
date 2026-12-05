@@ -15,7 +15,7 @@ use sdl3::surface::Surface;
 use sdl3::timer::delay;
 use sdl3::video::Window;
 use serde_json::Value;
-use crate::PixelEngine::basic::mainCharacter;
+use crate::PixelEngine::basic::{mainCharacter, meshBox};
 use crate::PixelEngine::pixelEngine;
 use crate::PixelEngine::parse::{createEnvironmentFromJson, loadSaveFromJson};
 use crate::PixelUI::pixelUI;
@@ -36,6 +36,9 @@ fn main() {
     //file.write_all(serde_json::to_string(&data).unwrap().as_bytes()).unwrap();
     while running {
         let mut textureVec = Vec::new();
+
+        UILoop(&mut renderer, &window, &mut textureVec, &mut running);
+        textureVec.clear();
 
         let surfaceMain = Surface::load_png("src/Assets/gameCharacter.png").unwrap();
         let mut textureMain = renderer.create_texture_from_surface(&surfaceMain).unwrap();
@@ -58,16 +61,29 @@ fn main() {
     }
 }
 
-fn UILoop (renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &mut Vec<Texture>,running: &mut bool) {
-    let mut pixelUI = pixelUI::new();
-    
-    
-    
+fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut Vec<Texture>,running: &mut bool) {
+    let mut pixelUI = pixelUI::new(textureVec, renderer);
+
+    let surfaceMain = Surface::load_png("src/Assets/blank.png").unwrap();
+    let mut textureMain = renderer.create_texture_from_surface(&surfaceMain).unwrap();
+    textureMain.set_scale_mode(sdl3::render::ScaleMode::Nearest);
+    textureVec.push(textureMain);
+
+    let surfaceFore = Surface::load_png("src/Assets/blank.png").unwrap();
+    let mut textureFore = renderer.create_texture_from_surface(&surfaceFore).unwrap();
+    textureFore.set_scale_mode(sdl3::render::ScaleMode::Nearest);
+    textureVec.push(textureFore);
+
+    let meshBox = meshBox::new(0.0, 0.0, window.size_in_pixels().0 as f32, window.size_in_pixels().1 as f32, 4);
+
+    let mut newEnv = false;
+
     while *running && !pixelUI.start {
-        pixelUI.input();
-        pixelUI.update();
-        pixelUI.render();
-        
+        pixelUI.input(running, window, &meshBox);
+        pixelUI.update(&mut newEnv);
+        pixelUI.render(textureVec, renderer, window, &meshBox);
+
+        renderer.set_draw_color(Color::RGB(0, 0, 0));
         renderer.present();
         renderer.clear()
     }
@@ -77,7 +93,7 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
     let environment = createEnvironmentFromJson(PathBuf::from(Path::new(&("src/Metadata/".to_string() + &*environmentFile+ ".json"))), textureVec, renderer);
 
     let mut parentFunc = false;
-    let mut backgroundLocation = environment.0[1].clone();
+    let backgroundLocation = environment.0[1].clone();
     let mut currentLocation = "".to_string();
     let mut currentLetter = 0;
     for letter in backgroundLocation.chars().rev() {

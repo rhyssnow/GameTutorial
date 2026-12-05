@@ -22,11 +22,20 @@ pub struct meshBox {
 impl meshBox {
     pub fn new(x: f32, y: f32, width: f32, height: f32, texturePos: usize) -> meshBox {meshBox{x, y, width, height, endOfDirection: Vec::new(), texturePos, respawnCoords: (x, y)}}
 
-    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, renderArea: FRect) {
-        let textureArea = FRect::new(self.x, self.y, renderArea.w / 6.0, renderArea.h / 6.0 );
+    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, renderArea: Option<FRect>) {
+        let textureArea;
 
-        self.width = renderArea.w /6.0;
-        self.height = renderArea.h /6.0;
+        match renderArea {
+            Some(renderArea) => {
+                textureArea = Some(FRect::new(self.x, self.y, renderArea.w / 6.0, renderArea.h / 6.0));
+
+                self.width = renderArea.w / 6.0;
+                self.height = renderArea.h / 6.0;
+            }
+            None => {
+                textureArea = None;
+            }
+        }
 
         renderer.copy(&textureVec[self.texturePos], textureArea, renderArea).unwrap();
     }

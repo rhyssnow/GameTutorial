@@ -286,7 +286,7 @@ impl pixelEngine {
         let backgroundRenderArea = FRect::new(0.0, 0.0, window.size_in_pixels().0 as f32, window.size_in_pixels().1 as f32);
         let crestRenderArea = FRect::new(0.0, 0.0, 104.0, 115.0);
 
-        self.meshBox.render(textureVec, renderer, backgroundRenderArea);
+        self.meshBox.render(textureVec, renderer, Some(backgroundRenderArea));
 
         let mut renderThings = Vec::new();
         if self.mainCharacter.render {

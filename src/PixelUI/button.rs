@@ -17,7 +17,7 @@ pub(crate) struct button {
 
 impl button {
     pub fn new(x: f32, y: f32, width: f32, height: f32, texturePos: usize, textureVec: &mut Vec<Texture>, text: String, renderer: &WindowCanvas, font: &Font) -> button {
-        let textSurface = font.render(&*text).blended(Color::RGB(255, 255, 255)).unwrap();
+        let textSurface = font.render(&*text).blended(Color::RGB(255, 255, 185)).unwrap();
         let textTexture = renderer.create_texture_from_surface(&textSurface).unwrap();
 
         drop(textSurface);
@@ -26,14 +26,13 @@ impl button {
         button {text,active: false, pressed: false, hitbox: FRect::new(x, y, width, height), textRenderArea: FRect::new(0.0,0.0,0.0,0.0), texturePos }
     }
 
-    pub(crate) fn input(&mut self, events: &EventPump, upDownMovement: f32, window: &Window, meshBox: &meshBox) {
+    pub(crate) fn input(&mut self, events: &EventPump, window: &Window, meshBox: &meshBox) {
         let mut usedHitbox = FRect::new(
             self.hitbox.x * (window.size_in_pixels().0 as f32 / meshBox.width),
             self.hitbox.y * (window.size_in_pixels().1 as f32 / meshBox.height),
             self.hitbox.w * (window.size_in_pixels().0 as f32 / meshBox.width),
             self.hitbox.h * (window.size_in_pixels().1 as f32 / meshBox.height)
         );
-        usedHitbox.y += upDownMovement;
         if frectContains(events.mouse_state().x(), events.mouse_state().y(), usedHitbox) {
             self.active = true;
         } else {
@@ -46,7 +45,7 @@ impl button {
         }
     }
 
-    pub(crate) fn render(&mut self, renderer: &mut WindowCanvas, textureVec: &Vec<Texture>, search: String, upDownMovement: f32, meshBox: &meshBox, window: &Window) {
+    pub(crate) fn render(&mut self, renderer: &mut WindowCanvas, textureVec: &Vec<Texture>, meshBox: &meshBox, window: &Window) {
         let usedHitbox = FRect::new(
             self.hitbox.x * (window.size_in_pixels().0 as f32 / meshBox.width),
             self.hitbox.y * (window.size_in_pixels().1 as f32 / meshBox.height),
@@ -59,12 +58,12 @@ impl button {
             false => Color::RGB(150, 150, 150)
         };
         let color = match self.active {
-            true => Color::RGB(125, 125, 125),
-            false => Color::RGB(75, 75, 75)
+            true => Color::RGB(125, 25, 125),
+            false => Color::RGB(75, 5, 75)
         };
         let mut rectRenderRect = FRect::new(
             usedHitbox.x + radius,
-            usedHitbox.y + upDownMovement,
+            usedHitbox.y,
             usedHitbox.w - usedHitbox.h,
             usedHitbox.h + 1.0
         );
@@ -87,12 +86,9 @@ impl button {
         rectRenderRect.y += 3.0;
         rectRenderRect.h -= 6.0;
         rectRenderRect.x = rectRenderRect.x + rectRenderRect.w /2.0;
-        if search.is_empty() {
-            rectRenderRect.w = rectRenderRect.h * 0.4 * self.text.len() as f32;
-        }
-        else {
-            rectRenderRect.w = rectRenderRect.h * 0.4 * search.len() as f32;
-        }
+
+        rectRenderRect.w = rectRenderRect.h * 0.4 * self.text.len() as f32;
+
         rectRenderRect.x -= rectRenderRect.w /2.0;
         self.textRenderArea = rectRenderRect;
         renderer.copy(&textureVec[self.texturePos], None, rectRenderRect).unwrap();
@@ -116,7 +112,7 @@ impl buttonTrait for sceneButton{
 
 impl sceneButton{
     pub(crate) fn new(changeTo: String, x: f32, y: f32, width: f32, height: f32, texturePos: usize, text: String, renderer: &WindowCanvas, textureVec: &mut Vec<Texture>, font: &Font) -> sceneButton{ sceneButton{changeTo, button: button::new(x, y, width, height, texturePos, textureVec, text, renderer, font)} }
-    fn update(&mut self, mode: &mut String, newEnv: &mut bool) {
+    pub fn update(&mut self, mode: &mut String, newEnv: &mut bool) {
         if self.asButton().pressed{
             *mode = self.changeTo.clone();
             *newEnv = true;
