@@ -14,6 +14,7 @@ use sdl3::render::{FRect, Texture, WindowCanvas};
 use sdl3::keyboard::Scancode;
 use sdl3::pixels::Color;
 use sdl3::video::Window;
+use serde_json::Value;
 use crate::PixelEngine::basic::{enemy, meshBox, mainCharacter, hazard};
 use crate::PixelEngine::bosses::boss;
 use crate::PixelEngine::objects::object;
@@ -33,7 +34,7 @@ pub struct pixelEngine {
 impl pixelEngine {
     pub fn new(meshBox: meshBox, mainCharacter: mainCharacter, enemies: Vec<enemy>, bosses: Vec<boss>, triggers: Vec<trigger::trigger>, hazards: Vec<hazard>, objects: Vec<object>, currentArea: String) -> pixelEngine {pixelEngine{ meshBox, mainCharacter, enemies, bosses, alive: true, triggers, hazards, objects, currentArea}}
 
-    pub fn input (&mut self, window: &Window, textureVec: &Vec<Texture>, running: &mut bool, saveLocation: String) {
+    pub fn input (&mut self, window: &Window, textureVec: &Vec<Texture>, running: &mut bool, saveLocation: String, keybinds: &Value) {
         let mut eventPump = sdl3::init().unwrap().event_pump().unwrap();
         let keyboardState = eventPump.keyboard_state();
         let mut speed = 1.0;
@@ -53,23 +54,23 @@ impl pixelEngine {
             usedStamina = true;
         }
 
-        if !keyboardState.is_scancode_pressed(Scancode::Space) && self.mainCharacter.jumping && self.mainCharacter.velocity > 0.1 {
+        if !keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["jump"].as_str().unwrap()).unwrap()) && self.mainCharacter.jumping && self.mainCharacter.velocity > 0.1 {
             self.mainCharacter.velocity = 0.1;
         }
 
-        if keyboardState.is_scancode_pressed(Scancode::Up){
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["up"].as_str().unwrap()).unwrap()){
             self.mainCharacter.direction = "up".to_string();
             arrowKeys = true;
         }
-        if keyboardState.is_scancode_pressed(Scancode::Down){
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["down"].as_str().unwrap()).unwrap()){
             self.mainCharacter.direction = "down".to_string();
             arrowKeys = true;
         }
-        if keyboardState.is_scancode_pressed(Scancode::Left){
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["left"].as_str().unwrap()).unwrap()){
             self.mainCharacter.direction = "left".to_string();
             arrowKeys = true;
         }
-        if keyboardState.is_scancode_pressed(Scancode::Right){
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["right"].as_str().unwrap()).unwrap()){
             self.mainCharacter.direction = "right".to_string();
             arrowKeys = true;
         }
@@ -78,7 +79,7 @@ impl pixelEngine {
             arrowKeys = true;
         }
 
-        if keyboardState.is_scancode_pressed(Scancode::W) && !keyboardState.is_scancode_pressed(Scancode::S)  {
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveUp"].as_str().unwrap()).unwrap()) && !keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveDown"].as_str().unwrap()).unwrap())  {
             walking = true;
             if !arrowKeys {
                 self.mainCharacter.direction = "up".to_string();
@@ -90,7 +91,7 @@ impl pixelEngine {
                 moveBackInDirection.push("up".to_string());
             }
         }
-        if keyboardState.is_scancode_pressed(Scancode::S) && !keyboardState.is_scancode_pressed(Scancode::W)  {
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveDown"].as_str().unwrap()).unwrap()) && !keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveUp"].as_str().unwrap()).unwrap())  {
             walking = true;
             if !arrowKeys {
                 self.mainCharacter.direction = "down".to_string();
@@ -102,7 +103,7 @@ impl pixelEngine {
                 moveBackInDirection.push("down".to_string());
             }
         }
-        if keyboardState.is_scancode_pressed(Scancode::A) && !keyboardState.is_scancode_pressed(Scancode::D)  {
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveLeft"].as_str().unwrap()).unwrap()) && !keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveRight"].as_str().unwrap()).unwrap())  {
             walking = true;
             if !arrowKeys {
                 self.mainCharacter.direction = "left".to_string();
@@ -114,7 +115,7 @@ impl pixelEngine {
                 moveBackInDirection.push("left".to_string());
             }
         }
-        if keyboardState.is_scancode_pressed(Scancode::D) && !keyboardState.is_scancode_pressed(Scancode::A)  {
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveRight"].as_str().unwrap()).unwrap()) && !keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["moveLeft"].as_str().unwrap()).unwrap())  {
             walking = true;
             if !arrowKeys {
                 self.mainCharacter.direction = "right".to_string();
@@ -127,7 +128,7 @@ impl pixelEngine {
             }
         }
 
-        if (keyboardState.is_scancode_pressed(Scancode::LShift) || keyboardState.is_scancode_pressed(Scancode::RShift)) && walking == true {
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["jump"].as_str().unwrap()).unwrap()) && walking == true {
             usedStamina = true;
             if self.mainCharacter.stats.stamina > 0.0 {
                 if self.mainCharacter.jumping {
@@ -141,7 +142,7 @@ impl pixelEngine {
             }
         }
 
-        if keyboardState.is_scancode_pressed(Scancode::X) && self.mainCharacter.swordAttack.swingCooldown.elapsed().as_millis() > 350 && self.mainCharacter.stats.stamina > 1.0 && !self.mainCharacter.jumping{
+        if keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["attack"].as_str().unwrap()).unwrap()) && self.mainCharacter.swordAttack.swingCooldown.elapsed().as_millis() > 350 && self.mainCharacter.stats.stamina > 1.0 && !self.mainCharacter.jumping{
             self.mainCharacter.swordAttack.swingPhase = 0;
             self.mainCharacter.swordAttack.swingPhaseFloat = 0.0;
             self.mainCharacter.swordAttack.direction = self.mainCharacter.direction.clone();
@@ -151,7 +152,7 @@ impl pixelEngine {
         }
 
         for object in self.objects.iter_mut() {
-            object.updateInput(&self.mainCharacter, window, &keyboardState, &self.meshBox, &self.currentArea, saveLocation.clone());
+            object.updateInput(&self.mainCharacter, window, &keyboardState, &self.meshBox, &self.currentArea, saveLocation.clone(), keybinds);
         }
 
         let directions = [moveBackInDirection.clone(), moveMainInDirection.clone()].concat();
@@ -215,10 +216,10 @@ impl pixelEngine {
             }
         }
     }
-    pub fn update(&mut self, mut textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, parentFunc: &mut bool, saveLocation: String) {
+    pub fn update(&mut self, mut textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, parentFunc: &mut bool, saveLocation: String, keybinds: &Value) {
         self.mainCharacter.update();
-        for mut enemy in self.enemies.iter_mut() {
-            damageMaincharacter(&mut self.mainCharacter, window, enemy.hitBox, enemy.damage, &mut self.alive);
+        for enemy in self.enemies.iter_mut() {
+            damageMainCharacter(&mut self.mainCharacter, window, enemy.hitBox, enemy.damage, &mut self.alive);
             if hitboxDetector(enemy.hitBox, self.mainCharacter.swordAttack.hitBox) {
                 let speed = 1.0;
                 let mainPosX = self.mainCharacter.x + self.meshBox.x * self.meshBox.scalingFactor;
@@ -249,7 +250,7 @@ impl pixelEngine {
         }
 
         for trigger in self.triggers.iter_mut() {
-            trigger.trigger(&mut self.meshBox, &mut self.mainCharacter, &mut self.enemies, &mut self.bosses, &mut textureVec, renderer, window, running, parentFunc, saveLocation.clone());
+            trigger.trigger(&mut self.meshBox, &mut self.mainCharacter, &mut self.enemies, &mut self.bosses, &mut textureVec, renderer, window, running, parentFunc, saveLocation.clone(), keybinds);
         }
         for hazard in self.hazards.iter_mut() {
             hazard.update(&mut self.mainCharacter, &mut self.enemies, &mut self.meshBox, &mut self.alive, textureVec);
@@ -285,7 +286,7 @@ impl pixelEngine {
 
         let crestRenderArea = FRect::new(0.0, 0.0, 104.0, 115.0);
 
-        self.meshBox.render(textureVec, renderer, window, false, &mut self.mainCharacter);
+        self.meshBox.render(textureVec, renderer, window, false, Some(&mut self.mainCharacter));
 
         let mut renderThings = Vec::new();
         if self.mainCharacter.render {
@@ -385,7 +386,7 @@ fn asPositive(x: f32) -> f32 {
     returnVal
 }
 
-fn damageMaincharacter (mainCharacter: &mut mainCharacter, window: &Window, enemyHitbox: FRect, damage: f32, alive: &mut bool) {
+fn damageMainCharacter (mainCharacter: &mut mainCharacter, window: &Window, enemyHitbox: FRect, damage: f32, alive: &mut bool) {
     let enemyUsedHitbox = FRect::new(
         enemyHitbox.x + enemyHitbox.w * 0.1,
         enemyHitbox.y + enemyHitbox.h * 0.1,

@@ -72,7 +72,8 @@ impl pixelUI {
         }
     }
 
-    pub fn render (&mut self, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, meshBox: &meshBox) {
+    pub fn render (&mut self, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, meshBox: &mut meshBox) {
+        meshBox.render(textureVec, renderer, window, true, None);
         match self.scene.as_str() {
             "home" => {
                 let path = Path::new("src/Assets/pixel-cowboy2.ttf"); //here
@@ -80,8 +81,8 @@ impl pixelUI {
                 let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
 
                 let h = 55.0;
-                let w = h*0.4*meshBox.scalingFactor;
-                let y = -5.0 ;
+                let w = h*0.4*6.0;
+                let y = -5.0;
                 let x = (meshBox.width - w)/2.0;
 
                 let textHitbox = FRect::new(

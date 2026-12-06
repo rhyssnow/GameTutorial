@@ -30,7 +30,7 @@ impl object{
             _ => {}
         }
     }
-    pub fn updateInput(&mut self, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String, saveLocation: String){
+    pub fn updateInput(&mut self, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String, saveLocation: String, keybinds: &Value){
         if self.timeSinceStateChange.elapsed().as_millis() > 500 {
             self.timeSinceStateChange = Instant::now();
             self.animationState += 1;
@@ -39,15 +39,15 @@ impl object{
             }
         }
         match self.objectType.as_str(){
-            "litBeacon" => litBeaconInput(self.areaOfEffect, mainCharacter, window, keyboardState, meshBox, currentLocation, saveLocation),
+            "litBeacon" => litBeaconInput(self.areaOfEffect, mainCharacter, window, keyboardState, meshBox, currentLocation, saveLocation, keybinds),
             _ => {}
         }
     }
 }
 
-fn litBeaconInput (areaOfEffect: FRect, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String, saveLocation: String) {
+fn litBeaconInput (areaOfEffect: FRect, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String, saveLocation: String, keybinds: &Value) {
     let hitbox = FRect::new((areaOfEffect.x - meshBox.x) * meshBox.scalingFactor, (areaOfEffect.y - meshBox.y) * meshBox.scalingFactor, areaOfEffect.w * meshBox.scalingFactor, areaOfEffect.h * meshBox.scalingFactor);
-    if hitboxDetector(areaOfEffect, hitbox) && keyboardState.is_scancode_pressed(Scancode::F) {
+    if hitboxDetector(areaOfEffect, hitbox) && keyboardState.is_scancode_pressed(Scancode::from_name(keybinds["interact"].as_str().unwrap()).unwrap()) {
         let content = fs::read_to_string( saveLocation.clone()+"save.json").unwrap();
         let mut data: Value = serde_json::from_str(&content).unwrap();
 

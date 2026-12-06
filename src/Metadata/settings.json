@@ -1,0 +1,25 @@
+{
+  "keybinds": {
+    "moveLeft": "A",
+    "moveRight": "D",
+    "moveUp": "W",
+    "moveDown": "S",
+    "jump": "Space",
+    "left": "Left",
+    "right": "Right",
+    "up": "Up",
+    "down": "Down",
+    "interact": "F",
+    "sprint": "Left Shift",
+    "attack": "X"
+  },
+  "resolution" : {
+    "width": 1920,
+    "height": 1080
+  },
+  "volume" : {
+    "master" : 100,
+    "sfx": 100,
+    "music" : 100
+  }
+}

@@ -13,6 +13,7 @@ use sdl3::render::{create_renderer, WindowCanvas, FRect, Texture, BlendMode};
 use sdl3::surface::Surface;
 use sdl3::timer::delay;
 use sdl3::video::Window;
+use serde_json::Value;
 use crate::PixelEngine::basic::{mainCharacter, meshBox};
 use crate::PixelEngine::pixelEngine;
 use crate::PixelEngine::parse::{createEnvironmentFromJson, loadSaveFromJson};
@@ -21,7 +22,16 @@ use crate::PixelUI::pixelUI;
 fn main() {
     let mut running = true;
     let videoSubsystem = sdl3::init().unwrap().video().unwrap();
-    let mut window = videoSubsystem.window("Game", 1920, 1080).position_centered().resizable().opengl().build().unwrap();
+
+    let content = fs::read_to_string("src/Metadata/settings.json").unwrap();
+    let data: Value = serde_json::from_str(&content).unwrap();
+
+    let width = data["resolution"]["height"].as_u64().unwrap() as u32;
+    let height = data["resolution"]["height"].as_u64().unwrap() as u32;
+
+    let keybinds = &data["keybinds"];
+
+    let mut window = videoSubsystem.window("Game", width, height).position_centered().resizable().opengl().build().unwrap();
     let mut renderer = create_renderer(window.clone(), None).unwrap();
 
     renderer.set_draw_color(Color::RGB(255, 255, 255));
@@ -35,7 +45,7 @@ fn main() {
         let mut saveLocation = "src/Metadata/".to_string() + UILoop(&mut renderer, &window, &mut textureVec, &mut running).as_str();
         if !exists(saveLocation.clone()).unwrap() && saveLocation.contains("save") {
             copy_dir_all("src/Metadata/ogSave", saveLocation.clone()).unwrap();
-        } else {
+        } else if !saveLocation.contains("save") {
             std::process::exit(0);
         }
         saveLocation.push('/');
@@ -59,7 +69,7 @@ fn main() {
 
         let save = loadSaveFromJson(saveLocation.clone());
 
-        gameLoop(&mut renderer, &mut window, &mut textureVec, save.0, save.1, save.2, save.3, &mut running, saveLocation);
+        gameLoop(&mut renderer, &mut window, &mut textureVec, save.0, save.1, save.2, save.3, &mut running, saveLocation, keybinds);
     }
 }
 
@@ -76,14 +86,14 @@ fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut V
     textureFore.set_scale_mode(sdl3::render::ScaleMode::Nearest);
     textureVec.push(textureFore);
 
-    let meshBox = meshBox::new(0.0, 0.0, 4, window);
+    let mut meshBox = meshBox::new(0.0, 0.0, 3, window);
 
     let mut newEnv = false;
 
     while *running && !pixelUI.start {
         pixelUI.input(running, window, &meshBox);
         pixelUI.update(&mut newEnv, textureVec, renderer);
-        pixelUI.render(textureVec, renderer, window, &meshBox);
+        pixelUI.render(textureVec, renderer, window, &mut meshBox);
 
         renderer.set_draw_color(Color::RGB(20, 0, 20));
         renderer.present();
@@ -93,7 +103,7 @@ fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut V
     pixelUI.scene
 }
 
-fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &mut Vec<Texture>, mainCharacter: mainCharacter, environmentFile: String, startX: f32, startY: f32, running: &mut bool, saveLocation: String) {
+fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &mut Vec<Texture>, mainCharacter: mainCharacter, environmentFile: String, startX: f32, startY: f32, running: &mut bool, saveLocation: String, keybinds: &Value) {
     let environment = createEnvironmentFromJson(saveLocation.clone() + &*environmentFile+ ".json", textureVec, renderer, window, saveLocation.clone());
 
     let mut parentFunc = false;
@@ -133,9 +143,9 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
     while *running && pixelEngine.alive && !parentFunc{
         let now = Instant::now();
 
-        pixelEngine.input(window, &textureVec, running, saveLocation.clone());
+        pixelEngine.input(window, &textureVec, running, saveLocation.clone(), keybinds);
         pixelEngine.render(&textureVec, renderer, &window);
-        pixelEngine.update(&mut textureVec, renderer, window, running, &mut parentFunc, saveLocation.clone());
+        pixelEngine.update(&mut textureVec, renderer, window, running, &mut parentFunc, saveLocation.clone(), keybinds);
 
         renderer.present();
         renderer.clear();

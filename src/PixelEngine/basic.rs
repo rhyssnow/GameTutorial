@@ -28,20 +28,32 @@ impl meshBox {
         meshBox{x, y, width, height, endOfDirection: Vec::new(), texturePos, scalingFactor, respawnCoords: (x, y)}
     }
 
-    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, fullTex: bool, mainCharacter: &mut mainCharacter) {
-        let mainXRatio = mainCharacter.x / (self.width * self.scalingFactor);
-        let mainYRatio = mainCharacter.y / (self.height * self.scalingFactor);
+    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, fullTex: bool, mainCharacter: Option<&mut mainCharacter>) {
+        match mainCharacter {
+            Some(mainCharacter) => {
+                let mainXRatio = mainCharacter.x / (self.width * self.scalingFactor);
+                let mainYRatio = mainCharacter.y / (self.height * self.scalingFactor);
 
-        let oldWidth = self.width;
+                let oldWidth = self.width;
 
-        self.scalingFactor = window.size_in_pixels().1 as f32 / self.height;
-        self.width = window.size_in_pixels().0 as f32 / self.scalingFactor;
+                self.scalingFactor = window.size_in_pixels().1 as f32 / self.height;
+                self.width = window.size_in_pixels().0 as f32 / self.scalingFactor;
 
-        self.x -= (self.width - oldWidth) / 2.0;
+                self.x -= (self.width - oldWidth) / 2.0;
 
-        //To Fix: currently if at endOfDirection and then the user resizes, the mainCharacter like teleports. this seems hard to fix, so maybe don't fix.
-        mainCharacter.x = window.size_in_pixels().0 as f32 * mainXRatio;
-        mainCharacter.y = window.size_in_pixels().1 as f32 * mainYRatio;
+                //To Fix: currently if at endOfDirection and then the user resizes, the mainCharacter like teleports. this seems hard to fix, so maybe don't fix.
+                mainCharacter.x = window.size_in_pixels().0 as f32 * mainXRatio;
+                mainCharacter.y = window.size_in_pixels().1 as f32 * mainYRatio;
+            }
+            None => {
+                let oldWidth = self.width;
+
+                self.scalingFactor = window.size_in_pixels().1 as f32 / self.height;
+                self.width = window.size_in_pixels().0 as f32 / self.scalingFactor;
+
+                self.x -= (self.width - oldWidth) / 2.0;
+            }
+        }
 
         let mut textureArea = Some(FRect::new(self.x, self.y, self.width, self.height));
 

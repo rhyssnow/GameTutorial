@@ -3,7 +3,7 @@ use sdl3::render::{FRect, Texture, WindowCanvas};
 use sdl3::video::Window;
 
 use crate::PixelEngine::basic::{mainCharacter, meshBox, swordAttack};
-use crate::PixelEngine::{asPositive, damageMaincharacter, hitboxDetector, movementCalculator};
+use crate::PixelEngine::{asPositive, damageMainCharacter, hitboxDetector, movementCalculator};
 
 pub struct boss {
     pub(crate) x: f32,
@@ -232,7 +232,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                     boss.bool2 = false;
                     boss.time = Instant::now();
                 } else if boss.bool2{
-                    damageMaincharacter(mainCharacter, window, boss.sword.hitBox, boss.damage * 1.25, alive);
+                    damageMainCharacter(mainCharacter, window, boss.sword.hitBox, boss.damage * 1.25, alive);
                 }
                 else {
                     if boss.sword.swingCooldown.elapsed().as_millis() > 500 {
@@ -292,7 +292,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
 
                     boss.updatePosition(m.0, m.1, backgroundTexture, meshBox);
 
-                    damageMaincharacter(mainCharacter, window, boss.hitbox, boss.damage * 2.0, alive);
+                    damageMainCharacter(mainCharacter, window, boss.hitbox, boss.damage * 2.0, alive);
                 }
                 else {
                     let speed = 15.0;
@@ -361,7 +361,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                         boss.time = Instant::now();
                     }
                     else {
-                        damageMaincharacter(mainCharacter, window, boss.sword.hitBox, boss.damage * 1.25, alive);
+                        damageMainCharacter(mainCharacter, window, boss.sword.hitBox, boss.damage * 1.25, alive);
                     }
                 }
                 else {
@@ -406,5 +406,5 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
         }
         _ => 0
     };
-    damageMaincharacter(mainCharacter, window, boss.hitbox, boss.damage, alive);
+    damageMainCharacter(mainCharacter, window, boss.hitbox, boss.damage, alive);
 }
