@@ -30,7 +30,7 @@ impl object{
             _ => {}
         }
     }
-    pub fn updateInput(&mut self, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String){
+    pub fn updateInput(&mut self, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String, saveLocation: String){
         if self.timeSinceStateChange.elapsed().as_millis() > 500 {
             self.timeSinceStateChange = Instant::now();
             self.animationState += 1;
@@ -39,16 +39,16 @@ impl object{
             }
         }
         match self.objectType.as_str(){
-            "litBeacon" => litBeaconInput(self.areaOfEffect, mainCharacter, window, keyboardState, meshBox, currentLocation),
+            "litBeacon" => litBeaconInput(self.areaOfEffect, mainCharacter, window, keyboardState, meshBox, currentLocation, saveLocation),
             _ => {}
         }
     }
 }
 
-fn litBeaconInput (areaOfEffect: FRect, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String) {
+fn litBeaconInput (areaOfEffect: FRect, mainCharacter: &mainCharacter, window: &Window, keyboardState: &KeyboardState, meshBox: &meshBox, currentLocation: &String, saveLocation: String) {
     let hitbox = FRect::new((areaOfEffect.x - meshBox.x) * 6.0, (areaOfEffect.y - meshBox.y) * 6.0, areaOfEffect.w * 6.0, areaOfEffect.h * 6.0);
     if hitboxDetector(areaOfEffect, hitbox) && keyboardState.is_scancode_pressed(Scancode::F) {
-        let content = fs::read_to_string(&"src/Metadata/save.json").unwrap();
+        let content = fs::read_to_string( saveLocation.clone()+"save.json").unwrap();
         let mut data: Value = serde_json::from_str(&content).unwrap();
 
         data["currentArea"] = json!(currentLocation);
@@ -59,7 +59,7 @@ fn litBeaconInput (areaOfEffect: FRect, mainCharacter: &mainCharacter, window: &
         data["mainX"] = json!(mainCharacter.x);
         data["mainY"] = json!(mainCharacter.y);
 
-        let mut file = File::create("src/Metadata/save.json").unwrap();
+        let mut file = File::create(saveLocation.clone()+"save.json").unwrap();
         file.write_all(serde_json::to_string(&data).unwrap().as_bytes()).unwrap();
     }
 }

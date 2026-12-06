@@ -1,3 +1,4 @@
+use std::fs::{exists, remove_dir_all};
 use sdl3::EventPump;
 use sdl3::pixels::Color;
 use sdl3::render::{FPoint, FRect, Texture, WindowCanvas};
@@ -26,8 +27,8 @@ impl button {
         button {text,active: false, pressed: false, hitbox: FRect::new(x, y, width, height), textRenderArea: FRect::new(0.0,0.0,0.0,0.0), texturePos }
     }
 
-    pub(crate) fn input(&mut self, events: &EventPump, window: &Window, meshBox: &meshBox) {
-        let mut usedHitbox = FRect::new(
+    pub(crate) fn input(&mut self, events: &EventPump, window: &Window, meshBox: &meshBox, mousePressed: bool) {
+        let usedHitbox = FRect::new(
             self.hitbox.x * (window.size_in_pixels().0 as f32 / meshBox.width),
             self.hitbox.y * (window.size_in_pixels().1 as f32 / meshBox.height),
             self.hitbox.w * (window.size_in_pixels().0 as f32 / meshBox.width),
@@ -38,9 +39,11 @@ impl button {
         } else {
             self.active = false;
         }
-        if self.active && events.mouse_state().left() {
+
+        if mousePressed && self.active {
             self.pressed = true;
-        } else {
+        }
+        else {
             self.pressed = false;
         }
     }
@@ -116,6 +119,28 @@ impl sceneButton{
         if self.asButton().pressed{
             *mode = self.changeTo.clone();
             *newEnv = true;
+        }
+    }
+}
+
+pub struct deleteButton {
+    deleteFile: String,
+    button: button
+}
+
+impl buttonTrait for deleteButton{
+    fn asButton(&mut self) -> &mut button{
+        &mut self.button
+    }
+}
+
+impl deleteButton{
+    pub(crate) fn new(deleteFile: String, x: f32, y: f32, width: f32, height: f32, texturePos: usize, text: String, renderer: &WindowCanvas, textureVec: &mut Vec<Texture>, font: &Font) -> deleteButton{ deleteButton{deleteFile, button: button::new(x, y, width, height, texturePos, textureVec, text, renderer, font)} }
+    pub fn update(&mut self) {
+        if self.asButton().pressed{
+            if exists("src/Metadata/".to_string() + self.deleteFile.as_str()).unwrap() {
+                remove_dir_all("src/Metadata/".to_string() + self.deleteFile.as_str()).unwrap();
+            }
         }
     }
 }

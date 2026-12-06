@@ -1,5 +1,4 @@
 use std::fs;
-use std::path::{Path, PathBuf};
 use sdl3::render::{Texture, WindowCanvas};
 use serde_json::Value;
 use sdl3::render::FRect;
@@ -10,8 +9,8 @@ use crate::PixelEngine::objects::object;
 use crate::PixelEngine::roam::roamPattern;
 use crate::PixelEngine::trigger::trigger;
 
-pub fn loadSaveFromJson () -> (mainCharacter, String, f32, f32) {
-    let content = fs::read_to_string(&"src/Metadata/save.json").unwrap();
+pub fn loadSaveFromJson (path: String) -> (mainCharacter, String, f32, f32) {
+    let content = fs::read_to_string(path + "save.json").unwrap();
     let data: Value = serde_json::from_str(&content).unwrap();
 
     let mainCharacter = mainCharacter::new(data["mainX"].as_f64().unwrap() as f32, data["mainY"].as_f64().unwrap() as f32, data["maxHealth"].as_f64().unwrap() as f32, data["damage"].as_f64().unwrap() as f32);
@@ -20,8 +19,8 @@ pub fn loadSaveFromJson () -> (mainCharacter, String, f32, f32) {
     (mainCharacter, path.to_string(), data["x"].as_f64().unwrap() as f32, data["y"].as_f64().unwrap() as f32)
 }
 
-pub fn createEnvironmentFromJson (file: PathBuf, trueTextureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas) -> (Vec<String>, meshBox, Vec<enemy>, Vec<trigger>, Vec<hazard>, Vec<object>, Vec<boss>) {
-    let mut meshBox: meshBox;
+pub fn createEnvironmentFromJson (file: String, trueTextureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, saveLocation: String) -> (Vec<String>, meshBox, Vec<enemy>, Vec<trigger>, Vec<hazard>, Vec<object>, Vec<boss>) {
+    let meshBox: meshBox;
     let mut textureVec = Vec::new();
     let mut enemies = Vec::new();
     let mut triggerVec = Vec::new();
@@ -60,7 +59,7 @@ pub fn createEnvironmentFromJson (file: PathBuf, trueTextureVec: &mut Vec<Textur
     }
     meshBox = meshBox::new(0.0, 0.0, 0.0, 0.0, 1+trueTextureVec.len());
 
-    let content = fs::read_to_string(Path::new("src/Metadata/enemies.json")).unwrap();
+    let content = fs::read_to_string(saveLocation.clone() + "enemies.json").unwrap();
     let enemyData: Value = serde_json::from_str(&content).unwrap();
     let mut texturePos = trueTextureVec.len() + textureVec.len();
 
@@ -155,7 +154,7 @@ pub fn createEnvironmentFromJson (file: PathBuf, trueTextureVec: &mut Vec<Textur
         textureVec.push("src/Assets/".to_string() + object["texture"].as_str().unwrap());
     }
 
-    let content = fs::read_to_string(Path::new("src/Metadata/bosses.json")).unwrap();
+    let content = fs::read_to_string(saveLocation + "bosses.json").unwrap();
     let bossData: Value = serde_json::from_str(&content).unwrap();
 
     for boss in data["bosses"].as_array().unwrap() {

@@ -31,7 +31,7 @@ impl trigger {
         }
         trigger{triggerType, area, strings, time: Instant::now(), position, bools}
     }
-    pub fn trigger(&mut self, meshBox: &mut meshBox, mainCharacter: &mut mainCharacter, enemies: &mut Vec<enemy>, bosses: &mut Vec<boss>, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, alive: &mut bool) {
+    pub fn trigger(&mut self, meshBox: &mut meshBox, mainCharacter: &mut mainCharacter, enemies: &mut Vec<enemy>, bosses: &mut Vec<boss>, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, alive: &mut bool, saveLocation: String) {
         let hitbox = FRect::new(
             (self.area.x - meshBox.x) * 6.0,
             (self.area.y - meshBox.y) * 6.0,
@@ -43,7 +43,7 @@ impl trigger {
             "impassable" => impassable(mainCharacter, hitbox, enemies, bosses, meshBox, &self.strings),
             "impassableOneWay" => impassableOneWay(mainCharacter, hitbox, enemies, bosses, meshBox, &self.strings),
             "setNewRespawn" => setNewRespawn(hitbox, mainCharacter, meshBox),
-            "newArea" => loadNewArea(self.strings[0].clone(), hitbox, meshBox, renderer, window, mainCharacter, textureVec, running, alive),
+            "newArea" => loadNewArea(self.strings[0].clone(), hitbox, meshBox, renderer, window, mainCharacter, textureVec, running, alive, saveLocation),
             "tutorialHint" => tutorialHint(self.strings.get(0).unwrap(), hitbox, &mut self.time, renderer, window, self.position, textureVec, mainCharacter, &mut self.bools),
             _ => {}
         }
@@ -83,7 +83,7 @@ fn tutorialHint (message: &String, hitbox: FRect, time: &mut Instant, renderer: 
         *time = Instant::now();
     }
 
-    if hitboxDetector(hitbox, mainCharacter.hitBox) && bools[1] && time.elapsed().as_secs() < 5 {
+    if hitboxDetector(hitbox, mainCharacter.hitBox) && bools[1] && time.elapsed().as_secs() < 3 {
         bools[0] = true;
         renderer.copy(textureVec.get(position).unwrap(), None, textHitbox).unwrap();
     }
@@ -244,7 +244,7 @@ fn setNewRespawn (area: FRect, mainCharacter: &mut mainCharacter, meshBox: &mut 
     }
 }
 
-fn loadNewArea (file: String, area: FRect, meshBox: &meshBox, renderer: &mut WindowCanvas, window: &mut Window, mainCharacter: &mut mainCharacter, textureVec: &mut Vec<Texture>, running: &mut bool, parentFunc: &mut bool) {
+fn loadNewArea (file: String, area: FRect, meshBox: &meshBox, renderer: &mut WindowCanvas, window: &mut Window, mainCharacter: &mut mainCharacter, textureVec: &mut Vec<Texture>, running: &mut bool, parentFunc: &mut bool, saveLocation: String) {
     if hitboxDetector(mainCharacter.hitBox, area) {
         let startX: f32;
         if area.x > textureVec[meshBox.texturePos].width() as f32 - 10.0 {
@@ -272,7 +272,7 @@ fn loadNewArea (file: String, area: FRect, meshBox: &meshBox, renderer: &mut Win
             textureVec.pop().unwrap();
         }
 
-        gameLoop(renderer, window, textureVec, mainCharacter.clone(), file, startX, startY, running);
+        gameLoop(renderer, window, textureVec, mainCharacter.clone(), file, startX, startY, running, saveLocation);
         *parentFunc = true;
     }
 }

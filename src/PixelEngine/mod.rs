@@ -33,7 +33,7 @@ pub struct pixelEngine {
 impl pixelEngine {
     pub fn new(meshBox: meshBox, mainCharacter: mainCharacter, enemies: Vec<enemy>, bosses: Vec<boss>, triggers: Vec<trigger::trigger>, hazards: Vec<hazard>, objects: Vec<object>, currentArea: String) -> pixelEngine {pixelEngine{ meshBox, mainCharacter, enemies, bosses, alive: true, triggers, hazards, objects, currentArea}}
 
-    pub fn input (&mut self, window: &Window, textureVec: &Vec<Texture>, running: &mut bool) {
+    pub fn input (&mut self, window: &Window, textureVec: &Vec<Texture>, running: &mut bool, saveLocation: String) {
         let mut eventPump = sdl3::init().unwrap().event_pump().unwrap();
         let keyboardState = eventPump.keyboard_state();
         let mut speed = 1.0;
@@ -151,7 +151,7 @@ impl pixelEngine {
         }
 
         for object in self.objects.iter_mut() {
-            object.updateInput(&self.mainCharacter, window, &keyboardState, &self.meshBox, &self.currentArea);
+            object.updateInput(&self.mainCharacter, window, &keyboardState, &self.meshBox, &self.currentArea, saveLocation.clone());
         }
 
         let directions = [moveBackInDirection.clone(), moveMainInDirection.clone()].concat();
@@ -215,7 +215,7 @@ impl pixelEngine {
             }
         }
     }
-    pub fn update(&mut self, mut textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, parentFunc: &mut bool) {
+    pub fn update(&mut self, mut textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, parentFunc: &mut bool, saveLocation: String) {
         self.mainCharacter.update();
         for mut enemy in self.enemies.iter_mut() {
             damageMaincharacter(&mut self.mainCharacter, window, enemy.hitBox, enemy.damage, &mut self.alive);
@@ -249,7 +249,7 @@ impl pixelEngine {
         }
 
         for trigger in self.triggers.iter_mut() {
-            trigger.trigger(&mut self.meshBox, &mut self.mainCharacter, &mut self.enemies, &mut self.bosses, &mut textureVec, renderer, window, running, parentFunc);
+            trigger.trigger(&mut self.meshBox, &mut self.mainCharacter, &mut self.enemies, &mut self.bosses, &mut textureVec, renderer, window, running, parentFunc, saveLocation.clone());
         }
         for hazard in self.hazards.iter_mut() {
             hazard.update(&mut self.mainCharacter, &mut self.enemies, &mut self.meshBox, &mut self.alive, textureVec);
@@ -322,7 +322,7 @@ impl pixelEngine {
         self.meshBox.renderForeground(textureVec, renderer, backgroundRenderArea);
         self.mainCharacter.stats.render(renderer);
 
-        renderer.copy(&textureVec[1], None, crestRenderArea).unwrap();
+        renderer.copy(&textureVec[self.mainCharacter.stats.texturePos], None, crestRenderArea).unwrap();
     }
 
 }

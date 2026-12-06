@@ -4,17 +4,15 @@
 mod PixelEngine;
 mod PixelUI;
 
-use std::fs;
-use std::fs::File;
-use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::{fs, io};
+use std::fs::{exists};
+use std::path::{Path};
 use std::time::Instant;
 use sdl3::pixels::Color;
-use sdl3::render::{create_renderer, WindowCanvas, FRect, Texture};
+use sdl3::render::{create_renderer, WindowCanvas, FRect, Texture, BlendMode};
 use sdl3::surface::Surface;
 use sdl3::timer::delay;
 use sdl3::video::Window;
-use serde_json::Value;
 use crate::PixelEngine::basic::{mainCharacter, meshBox};
 use crate::PixelEngine::pixelEngine;
 use crate::PixelEngine::parse::{createEnvironmentFromJson, loadSaveFromJson};
@@ -29,15 +27,17 @@ fn main() {
     renderer.set_draw_color(Color::RGB(255, 255, 255));
     renderer.clear();
     renderer.present();
+    renderer.set_blend_mode(BlendMode::Blend);
 
-    let content = fs::read_to_string(&"src/Metadata/initialSave.json").unwrap();
-    let data: Value = serde_json::from_str(&content).unwrap();
-    //let mut file = File::create("src/Metadata/save.json").unwrap();
-    //file.write_all(serde_json::to_string(&data).unwrap().as_bytes()).unwrap();
     while running {
         let mut textureVec = Vec::new();
 
-        UILoop(&mut renderer, &window, &mut textureVec, &mut running);
+        let mut saveLocation = "src/Metadata/".to_string() + UILoop(&mut renderer, &window, &mut textureVec, &mut running).as_str();
+        if !exists(saveLocation.clone()).unwrap() {
+            copy_dir_all("src/Metadata/ogSave", saveLocation.clone()).unwrap();
+        }
+        saveLocation.push('/');
+        
         textureVec.clear();
 
         let surfaceMain = Surface::load_png("src/Assets/gameCharacter.png").unwrap();
@@ -55,13 +55,13 @@ fn main() {
         textureSword.set_scale_mode(sdl3::render::ScaleMode::Nearest);
         textureVec.push(textureSword);
 
-        let save = loadSaveFromJson();
+        let save = loadSaveFromJson(saveLocation.clone());
 
-        gameLoop(&mut renderer, &mut window, &mut textureVec, save.0, save.1, save.2, save.3, &mut running);
+        gameLoop(&mut renderer, &mut window, &mut textureVec, save.0, save.1, save.2, save.3, &mut running, saveLocation);
     }
 }
 
-fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut Vec<Texture>,running: &mut bool) {
+fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut Vec<Texture>,running: &mut bool) -> String {
     let mut pixelUI = pixelUI::new(textureVec, renderer);
 
     let surfaceMain = Surface::load_png("src/Assets/blank.png").unwrap();
@@ -80,17 +80,19 @@ fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut V
 
     while *running && !pixelUI.start {
         pixelUI.input(running, window, &meshBox);
-        pixelUI.update(&mut newEnv);
+        pixelUI.update(&mut newEnv, textureVec, renderer);
         pixelUI.render(textureVec, renderer, window, &meshBox);
 
-        renderer.set_draw_color(Color::RGB(0, 0, 0));
+        renderer.set_draw_color(Color::RGB(20, 0, 20));
         renderer.present();
         renderer.clear()
     }
+
+    pixelUI.scene
 }
 
-fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &mut Vec<Texture>, mainCharacter: mainCharacter, environmentFile: String, startX: f32, startY: f32, running: &mut bool) {
-    let environment = createEnvironmentFromJson(PathBuf::from(Path::new(&("src/Metadata/".to_string() + &*environmentFile+ ".json"))), textureVec, renderer);
+fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &mut Vec<Texture>, mainCharacter: mainCharacter, environmentFile: String, startX: f32, startY: f32, running: &mut bool, saveLocation: String) {
+    let environment = createEnvironmentFromJson(saveLocation.clone() + &*environmentFile+ ".json", textureVec, renderer, saveLocation.clone());
 
     let mut parentFunc = false;
     let backgroundLocation = environment.0[1].clone();
@@ -129,9 +131,9 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
     while *running && pixelEngine.alive && !parentFunc{
         let now = Instant::now();
 
-        pixelEngine.input(window, &textureVec, running);
+        pixelEngine.input(window, &textureVec, running, saveLocation.clone());
         pixelEngine.render(&textureVec, renderer, &window);
-        pixelEngine.update(&mut textureVec, renderer, window, running, &mut parentFunc);
+        pixelEngine.update(&mut textureVec, renderer, window, running, &mut parentFunc, saveLocation.clone());
 
         renderer.present();
         renderer.clear();
@@ -171,3 +173,17 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
     }
 }
 
+//yoinked directly from StackOverflow
+fn copy_dir_all(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> io::Result<()> {
+    fs::create_dir_all(&dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let ty = entry.file_type()?;
+        if ty.is_dir() {
+            copy_dir_all(entry.path(), dst.as_ref().join(entry.file_name()))?;
+        } else {
+            fs::copy(entry.path(), dst.as_ref().join(entry.file_name()))?;
+        }
+    }
+    Ok(())
+}

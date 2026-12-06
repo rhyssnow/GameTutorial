@@ -92,7 +92,7 @@ impl hazard {
 
         if hitboxDetector(hitbox, mainHitbox) && !mainCharacter.immune {
             mainCharacter.timeSinceHit = Instant::now();
-            mainCharacter.stats.health -= 2.0;
+            mainCharacter.stats.health -= self.damage;
             mainCharacter.immune = true;
             if mainCharacter.stats.health < 0.0 {
                 *alive = false;
@@ -284,7 +284,7 @@ pub struct stats {
     pub maxStamina: f32,
     pub(crate) mana: f32,
     pub(crate) maxMana: f32,
-    texturePos: usize
+    pub(crate) texturePos: usize
 }
 impl stats {
     fn new(health: f32, damage: f32) -> stats {stats{health, maxHealth: health, damage, stamina:10.0, maxStamina:10.0, mana:10.0, maxMana:10.0, texturePos: 1}}
