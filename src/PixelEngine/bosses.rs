@@ -73,8 +73,8 @@ impl boss {
         }
         println!("rY: {}", self.y);
         self.hitbox = FRect::new(
-            (self.x - meshBox.x) * 6.0,
-            (self.y - meshBox.y) * 6.0,
+            (self.x - meshBox.x) * meshBox.scalingFactor,
+            (self.y - meshBox.y) * meshBox.scalingFactor,
             0.0,
             0.0
         );
@@ -87,8 +87,8 @@ impl boss {
             _ => &self.bossDown
         };
 
-        self.hitbox.w = rectSet[self.walkingPhase].w * 6.0;
-        self.hitbox.h = rectSet[self.walkingPhase].h * 6.0;
+        self.hitbox.w = rectSet[self.walkingPhase].w * meshBox.scalingFactor;
+        self.hitbox.h = rectSet[self.walkingPhase].h * meshBox.scalingFactor;
 
         self.hitbox.x -= self.hitbox.w / 2.0;
         self.hitbox.y -= self.hitbox.h / 2.0;
@@ -97,7 +97,7 @@ impl boss {
 
         renderer.copy(&textureVec[self.texturePos], rectSet[self.walkingPhase], self.hitbox).unwrap();
 
-        self.sword.render(renderer, self.hitbox, textureVec)
+        self.sword.render(renderer, self.hitbox, textureVec, meshBox)
     }
     pub fn update(&mut self, mainCharacter: &mut mainCharacter, meshBox: &mut meshBox, textureVec: &Vec<Texture>, window: &Window, alive: &mut bool) {
         if !self.activated {
@@ -113,7 +113,7 @@ impl boss {
             }
         }
     }
-    pub fn updatePosition(&mut self, x: f32, y: f32, backgroundTexture: &Texture) {
+    pub fn updatePosition(&mut self, x: f32, y: f32, backgroundTexture: &Texture, meshBox: &meshBox) {
         println!("y: {}", y);
         self.x += x;
         self.y += y;
@@ -125,10 +125,10 @@ impl boss {
         if self.y < 0.0 {
             self.y = 0.0;
         }
-        if self.x + self.hitbox.w / 6.0 > backgroundTexture.width() as f32 {
+        if self.x + self.hitbox.w / meshBox.scalingFactor > backgroundTexture.width() as f32 {
             self.x = backgroundTexture.width() as f32 - self.hitbox.w;
         }
-        if self.y + self.hitbox.h / 6.0 > backgroundTexture.height() as f32{
+        if self.y + self.hitbox.h / meshBox.scalingFactor > backgroundTexture.height() as f32{
             self.y = backgroundTexture.height() as f32 - self.hitbox.h;
         }
     }
@@ -136,10 +136,10 @@ impl boss {
 
 fn protectorKnightUnactivated (boss: &mut boss, mainCharacter: &mut mainCharacter, meshBox: &meshBox) {
     let hitboxTrigger = FRect::new(
-        (boss.triggerArea.x - meshBox.x) * 6.0,
-        (boss.triggerArea.y - meshBox.y) * 6.0,
-        boss.triggerArea.w * 6.0,
-        boss.triggerArea.h * 6.0
+        (boss.triggerArea.x - meshBox.x) * meshBox.scalingFactor,
+        (boss.triggerArea.y - meshBox.y) * meshBox.scalingFactor,
+        boss.triggerArea.w * meshBox.scalingFactor,
+        boss.triggerArea.h * meshBox.scalingFactor
     );
     if hitboxDetector(hitboxTrigger, mainCharacter.hitBox) {
         boss.activated = true;
@@ -160,24 +160,24 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
         boss.lastPhaseChange = Instant::now();
     }
 
-    let mainPosX = (mainCharacter.x + mainCharacter.hitBox.w / 2.0) + meshBox.x * 6.0;
-    let mainPosY = (mainCharacter.y + mainCharacter.hitBox.h / 2.0) + meshBox.y * 6.0;
+    let mainPosX = (mainCharacter.x + mainCharacter.hitBox.w / 2.0) + meshBox.x * meshBox.scalingFactor;
+    let mainPosY = (mainCharacter.y + mainCharacter.hitBox.h / 2.0) + meshBox.y * meshBox.scalingFactor;
 
-    let dx = mainPosX - boss.x * 6.0;
-    let dy = mainPosY - boss.y * 6.0;
+    let dx = mainPosX - boss.x * meshBox.scalingFactor;
+    let dy = mainPosY - boss.y * meshBox.scalingFactor;
 
     if hitboxDetector(boss.hitbox, mainCharacter.swordAttack.hitBox) {
         let speed = 0.5;
-        let mainPosX = mainCharacter.x + meshBox.x * 6.0;
-        let mainPosY = mainCharacter.y + meshBox.y * 6.0;
+        let mainPosX = mainCharacter.x + meshBox.x * meshBox.scalingFactor;
+        let mainPosY = mainCharacter.y + meshBox.y * meshBox.scalingFactor;
 
-        let dx = mainPosX - boss.x * 6.0;
-        let dy = mainPosY - boss.y * 6.0;
+        let dx = mainPosX - boss.x * meshBox.scalingFactor;
+        let dy = mainPosY - boss.y * meshBox.scalingFactor;
 
         let m = movementCalculator(dx, dy, speed);
 
         boss.health -= mainCharacter.stats.damage;
-        boss.updatePosition(-m.0, -m.1, backgroundTexture);
+        boss.updatePosition(-m.0, -m.1, backgroundTexture, meshBox);
         boss.timeSinceHit = Instant::now();
     }
 
@@ -211,7 +211,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                 }
             }
 
-            boss.updatePosition(m.0, m.1, backgroundTexture);
+            boss.updatePosition(m.0, m.1, backgroundTexture, meshBox);
 
             let mut number = 0;
             if boss.time.elapsed().as_millis() > 1000 {
@@ -290,7 +290,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                         }
                     }
 
-                    boss.updatePosition(m.0, m.1, backgroundTexture);
+                    boss.updatePosition(m.0, m.1, backgroundTexture, meshBox);
 
                     damageMaincharacter(mainCharacter, window, boss.hitbox, boss.damage * 2.0, alive);
                 }
@@ -320,7 +320,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                         }
                     }
 
-                    boss.updatePosition(-m.0, -m.1, backgroundTexture);
+                    boss.updatePosition(-m.0, -m.1, backgroundTexture, meshBox);
                     if (dx*dx + dy*dy).sqrt() >= 450.0 {
                         boss.bool2 = true;
                     }
@@ -390,7 +390,7 @@ fn protectorKnightActivated (boss: &mut boss, mainCharacter: &mut mainCharacter,
                         }
                     }
 
-                    boss.updatePosition(m.0, m.1, backgroundTexture);
+                    boss.updatePosition(m.0, m.1, backgroundTexture, meshBox);
                 }
             }
             if !boss.bool {

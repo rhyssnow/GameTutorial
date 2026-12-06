@@ -29,10 +29,10 @@ impl button {
 
     pub(crate) fn input(&mut self, events: &EventPump, window: &Window, meshBox: &meshBox, mousePressed: bool) {
         let usedHitbox = FRect::new(
-            self.hitbox.x * (window.size_in_pixels().0 as f32 / meshBox.width),
-            self.hitbox.y * (window.size_in_pixels().1 as f32 / meshBox.height),
-            self.hitbox.w * (window.size_in_pixels().0 as f32 / meshBox.width),
-            self.hitbox.h * (window.size_in_pixels().1 as f32 / meshBox.height)
+            self.hitbox.x * meshBox.scalingFactor,
+            self.hitbox.y * meshBox.scalingFactor,
+            self.hitbox.w * meshBox.scalingFactor,
+            self.hitbox.h * meshBox.scalingFactor
         );
         if frectContains(events.mouse_state().x(), events.mouse_state().y(), usedHitbox) {
             self.active = true;
@@ -50,10 +50,10 @@ impl button {
 
     pub(crate) fn render(&mut self, renderer: &mut WindowCanvas, textureVec: &Vec<Texture>, meshBox: &meshBox, window: &Window) {
         let usedHitbox = FRect::new(
-            self.hitbox.x * (window.size_in_pixels().0 as f32 / meshBox.width),
-            self.hitbox.y * (window.size_in_pixels().1 as f32 / meshBox.height),
-            self.hitbox.w * (window.size_in_pixels().0 as f32 / meshBox.width),
-            self.hitbox.h * (window.size_in_pixels().1 as f32 / meshBox.height)
+            self.hitbox.x * meshBox.scalingFactor,
+            self.hitbox.y * meshBox.scalingFactor,
+            self.hitbox.w * meshBox.scalingFactor,
+            self.hitbox.h * meshBox.scalingFactor
         );
         let radius = usedHitbox.h / 2.0;
         let borderColor = match self.active {

@@ -16,36 +16,49 @@ pub struct meshBox {
     pub height: f32,
     pub endOfDirection: Vec<String>,
     pub texturePos: usize,
+    pub scalingFactor: f32,
     pub respawnCoords: (f32, f32),
 }
 
 impl meshBox {
-    pub fn new(x: f32, y: f32, width: f32, height: f32, texturePos: usize) -> meshBox {meshBox{x, y, width, height, endOfDirection: Vec::new(), texturePos, respawnCoords: (x, y)}}
+    pub fn new(x: f32, y: f32, texturePos: usize, window: &Window) -> meshBox {
+        let height = 180.0;
+        let scalingFactor = window.size_in_pixels().1 as f32 / height;
+        let width = window.size_in_pixels().0 as f32 / scalingFactor;
+        meshBox{x, y, width, height, endOfDirection: Vec::new(), texturePos, scalingFactor, respawnCoords: (x, y)}
+    }
 
-    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, renderArea: Option<FRect>) {
-        let textureArea;
+    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, fullTex: bool, mainCharacter: &mut mainCharacter) {
+        let mainXRatio = mainCharacter.x / (self.width * self.scalingFactor);
+        let mainYRatio = mainCharacter.y / (self.height * self.scalingFactor);
 
-        match renderArea {
-            Some(renderArea) => {
-                textureArea = Some(FRect::new(self.x, self.y, renderArea.w / 6.0, renderArea.h / 6.0));
+        let oldWidth = self.width;
 
-                self.width = renderArea.w / 6.0;
-                self.height = renderArea.h / 6.0;
-            }
-            None => {
-                textureArea = None;
-            }
+        self.scalingFactor = window.size_in_pixels().1 as f32 / self.height;
+        self.width = window.size_in_pixels().0 as f32 / self.scalingFactor;
+
+        self.x -= (self.width - oldWidth) / 2.0;
+
+        //To Fix: currently if at endOfDirection and then the user resizes, the mainCharacter like teleports. this seems hard to fix, so maybe don't fix.
+        mainCharacter.x = window.size_in_pixels().0 as f32 * mainXRatio;
+        mainCharacter.y = window.size_in_pixels().1 as f32 * mainYRatio;
+
+        let mut textureArea = Some(FRect::new(self.x, self.y, self.width, self.height));
+
+        if fullTex {
+            textureArea = None;
         }
 
-        renderer.copy(&textureVec[self.texturePos], textureArea, renderArea).unwrap();
+        renderer.copy(&textureVec[self.texturePos], textureArea, None).unwrap();
     }
-    pub fn renderForeground(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, renderArea: FRect) {
-        let textureArea = FRect::new(self.x, self.y, renderArea.w / 6.0, renderArea.h / 6.0 );
+    pub fn renderForeground(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, fullTex: bool) {
+        let mut textureArea = Some(FRect::new(self.x, self.y, self.width, self.height));
 
-        self.width = renderArea.w /6.0;
-        self.height = renderArea.h /6.0;
+        if fullTex {
+            textureArea = None;
+        }
 
-        renderer.copy(&textureVec[self.texturePos - 1], textureArea, renderArea).unwrap();
+        renderer.copy(&textureVec[self.texturePos - 1], textureArea, None).unwrap();
     }
     pub fn updatePosition(&mut self, mx: f32, my: f32, texture: &Texture) {
         self.x += mx;
@@ -82,7 +95,7 @@ pub struct hazard {
 impl hazard {
     pub fn new(damage: f32, area: FRect) -> hazard {hazard{damage, area}}
     pub fn update(&mut self, mainCharacter: &mut mainCharacter, enemies: &mut Vec<enemy>, meshBox: &mut meshBox, alive: &mut bool, textureVec: &Vec<Texture>) {
-        let hitbox = FRect::new((self.area.x - meshBox.x) * 6.0, (self.area.y - meshBox.y) * 6.0, self.area.w * 6.0 , self.area.h * 6.0);
+        let hitbox = FRect::new((self.area.x - meshBox.x) * meshBox.scalingFactor, (self.area.y - meshBox.y) * meshBox.scalingFactor, self.area.w * meshBox.scalingFactor , self.area.h * meshBox.scalingFactor);
         let mainHitbox = FRect::new(
             mainCharacter.x + 3.5,
             mainCharacter.y + 110.0,
@@ -112,7 +125,7 @@ impl hazard {
                 let m = movementCalculator(dx, dy, speed);
 
                 enemy.health -= 0.1;
-                enemy.updatePosition(-m.0, -m.1, &textureVec[meshBox.texturePos]);
+                enemy.updatePosition(-m.0, -m.1, &textureVec[meshBox.texturePos], meshBox);
                 enemy.timeSinceHit = Instant::now();
             }
         }
@@ -203,7 +216,7 @@ impl mainCharacter {
             }
         }
     }
-    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas) {
+    pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, meshBox: &meshBox) {
         self.hitBox.x = self.x;
         self.hitBox.y = self.y;
 
@@ -216,8 +229,8 @@ impl mainCharacter {
                 _ => self.characterDown
             };
 
-            self.hitBox.w = rectSet[self.walkingPhase].w * 7.0;
-            self.hitBox.h = rectSet[self.walkingPhase].h * 7.0;
+            self.hitBox.w = rectSet[self.walkingPhase].w * (meshBox.scalingFactor * 1.167);
+            self.hitBox.h = rectSet[self.walkingPhase].h * (meshBox.scalingFactor * 1.167);
             renderer.copy(&textureVec[self.texturePos], rectSet[self.walkingPhase], self.hitBox).unwrap();
         }
 
@@ -236,8 +249,8 @@ impl mainCharacter {
                 mainCharacterRect.w -= 1.0;
             }
 
-            self.hitBox.w = mainCharacterRect.w * 7.0;
-            self.hitBox.h = mainCharacterRect.h * 7.0;
+            self.hitBox.w = mainCharacterRect.w * (meshBox.scalingFactor * 1.167);
+            self.hitBox.h = mainCharacterRect.h * (meshBox.scalingFactor * 1.167);
 
             let mut mainCharacterRenderRect = self.hitBox;
             mainCharacterRenderRect.y -= self.height;
@@ -375,7 +388,7 @@ impl swordAttack{
         swingCooldown: Instant::now(),
         texturePos,
     }}
-    pub fn render (&mut self, renderer: &mut WindowCanvas, characterHitbox: FRect, textureVec: &Vec<Texture>) {
+    pub fn render (&mut self, renderer: &mut WindowCanvas, characterHitbox: FRect, textureVec: &Vec<Texture>, meshBox: &meshBox) {
         if self.swingPhase == 6 {
             self.hitBox.w = 0.0;
             self.hitBox.h = 0.0;
@@ -385,62 +398,62 @@ impl swordAttack{
         }
         let renderX:f32 = match self.direction.as_str() {
             "up" => match self.swingPhase as f32 {
-                0.0 | 1.0 | 2.0 => characterHitbox.x - 19.5 * 7.0 + characterHitbox.w/2.0,
-                3.0 => characterHitbox.x - 17.5 * 7.0 + characterHitbox.w/2.0,
-                4.0 => characterHitbox.x - 14.5 * 7.0 + characterHitbox.w/2.0,
-                5.0 => characterHitbox.x - 11.5 * 7.0 + characterHitbox.w/2.0,
+                0.0 | 1.0 | 2.0 => characterHitbox.x - 19.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                3.0 => characterHitbox.x - 17.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                4.0 => characterHitbox.x - 14.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                5.0 => characterHitbox.x - 11.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
                 _ => 0.0,
             }
             "down" => match self.swingPhase as f32 {
-                0.0 => characterHitbox.x + 16.5 * 7.0 + characterHitbox.w/2.0,
-                1.0 => characterHitbox.x + 6.5 * 7.0 + characterHitbox.w/2.0,
-                2.0 => characterHitbox.x + -5.5 * 7.0 + characterHitbox.w/2.0,
-                3.0 => characterHitbox.x + -11.5 * 7.0 + characterHitbox.w/2.0,
-                4.0 => characterHitbox.x + -16.5 * 7.0 + characterHitbox.w/2.0,
-                5.0 => characterHitbox.x + -18.5 * 7.0 + characterHitbox.w/2.0,
+                0.0 => characterHitbox.x + 16.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                1.0 => characterHitbox.x + 6.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                2.0 => characterHitbox.x + -5.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                3.0 => characterHitbox.x + -11.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                4.0 => characterHitbox.x + -16.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
+                5.0 => characterHitbox.x + -18.5 * (meshBox.scalingFactor * 1.167) + characterHitbox.w/2.0,
                 _ => 0.0,
             },
             "left" => match self.swingPhase as f32 {
                 0.0 => characterHitbox.x - 3.0 * 7.9 - characterHitbox.h /2.5,
-                1.0  => characterHitbox.x - 11.0 * 7.0 - characterHitbox.h /2.5,
-                2.0 |3.0 |4.0 | 5.0 => characterHitbox.x - 12.0 * 7.0 - characterHitbox.h /2.5,
+                1.0  => characterHitbox.x - 11.0 * (meshBox.scalingFactor * 1.167) - characterHitbox.h /2.5,
+                2.0 |3.0 |4.0 | 5.0 => characterHitbox.x - 12.0 * (meshBox.scalingFactor * 1.167) - characterHitbox.h /2.5,
 
                 _ => 0.0,
             },
             "right" => match self.swingPhase as f32 {
                 0.0 | 1.0 | 2.0  => characterHitbox.x + characterHitbox.h/2.5 + characterHitbox.w,
-                3.0 => characterHitbox.x + 1.0 * 7.0 + characterHitbox.h/2.5 + characterHitbox.w,
-                4.0 => characterHitbox.x + 2.0 * 7.0 + characterHitbox.h/2.5 + characterHitbox.w,
-                5.0 => characterHitbox.x - 2.0 * 7.0 + characterHitbox.h/2.5 + characterHitbox.w,
+                3.0 => characterHitbox.x + 1.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.5 + characterHitbox.w,
+                4.0 => characterHitbox.x + 2.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.5 + characterHitbox.w,
+                5.0 => characterHitbox.x - 2.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.5 + characterHitbox.w,
                 _ => 0.0,
             },
             _ => 0.0,
         };
         let renderY:f32 = match self.direction.as_str() {
             "up" => match self.swingPhase as f32 {
-                0.0 => characterHitbox.y - 3.0 * 7.0,
-                1.0 => characterHitbox.y - 11.0 * 7.0,
-                2.0 | 3.0 | 4.0 | 5.0 => characterHitbox.y - 13.0 * 7.0,
+                0.0 => characterHitbox.y - 3.0 * (meshBox.scalingFactor * 1.167),
+                1.0 => characterHitbox.y - 11.0 * (meshBox.scalingFactor * 1.167),
+                2.0 | 3.0 | 4.0 | 5.0 => characterHitbox.y - 13.0 * (meshBox.scalingFactor * 1.167),
                 _ => 0.0
             }
             "down" => match self.swingPhase as f32 {
                 0.0 | 1.0 | 2.0 | 5.0 => characterHitbox.y + characterHitbox.h,
-                3.0 |4.0 => characterHitbox.y + 7.0 * 2.0 + characterHitbox.h,
+                3.0 |4.0 => characterHitbox.y + (meshBox.scalingFactor * 1.167) * 2.0 + characterHitbox.h,
                 _ => 0.0
             }
             "left" => match self.swingPhase as f32 {
-                0.0 => characterHitbox.y + 9.0 * 7.0 + characterHitbox.h/2.0,
-                1.0 => characterHitbox.y + 2.0 * 7.0 + characterHitbox.h/2.0,
-                2.0 => characterHitbox.y - 4.0 * 7.0 + characterHitbox.h/2.0,
-                3.0 => characterHitbox.y - 10.0 * 7.0 + characterHitbox.h/2.0,
-                4.0 => characterHitbox.y - 13.0 * 7.0 + characterHitbox.h/2.0,
-                5.0 => characterHitbox.y - 14.0 * 7.0 + characterHitbox.h/2.0,
+                0.0 => characterHitbox.y + 9.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
+                1.0 => characterHitbox.y + 2.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
+                2.0 => characterHitbox.y - 4.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
+                3.0 => characterHitbox.y - 10.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
+                4.0 => characterHitbox.y - 13.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
+                5.0 => characterHitbox.y - 14.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
                 _ => 0.0
             }
             "right" => match self.swingPhase as f32 {
-                0.0 | 1.0 | 2.0 | 3.0 => characterHitbox.y - 14.0 * 7.0 + characterHitbox.h/2.0,
-                4.0 => characterHitbox.y - 11.0 * 7.0 + characterHitbox.h/2.0,
-                5.0 => characterHitbox.y - 9.0 * 7.0 + characterHitbox.h/2.0,
+                0.0 | 1.0 | 2.0 | 3.0 => characterHitbox.y - 14.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
+                4.0 => characterHitbox.y - 11.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
+                5.0 => characterHitbox.y - 9.0 * (meshBox.scalingFactor * 1.167) + characterHitbox.h/2.0,
                 _ => 0.0,
             }
             _ => 0.0,
@@ -448,10 +461,10 @@ impl swordAttack{
 
 
         self.hitBox = match self.direction.as_str() {
-            "up" => FRect { x: renderX, y: renderY, w: self.swingUp[self.swingPhase].w * 7.0, h: self.swingUp[self.swingPhase].h * 7.0 },
-            "down" => FRect { x: renderX, y: renderY, w: self.swingDown[self.swingPhase].w * 7.0, h: self.swingDown[self.swingPhase].h * 7.0 },
-            "left" => FRect { x: renderX, y: renderY, w: self.swingLeft[self.swingPhase].w * 7.0, h: self.swingLeft[self.swingPhase].h * 7.0 },
-            "right" => FRect { x: renderX, y: renderY, w: self.swingRight[self.swingPhase].w * 7.0, h: self.swingRight[self.swingPhase].h * 7.0 },
+            "up" => FRect { x: renderX, y: renderY, w: self.swingUp[self.swingPhase].w * (meshBox.scalingFactor * 1.167), h: self.swingUp[self.swingPhase].h * (meshBox.scalingFactor * 1.167) },
+            "down" => FRect { x: renderX, y: renderY, w: self.swingDown[self.swingPhase].w * (meshBox.scalingFactor * 1.167), h: self.swingDown[self.swingPhase].h * (meshBox.scalingFactor * 1.167) },
+            "left" => FRect { x: renderX, y: renderY, w: self.swingLeft[self.swingPhase].w * (meshBox.scalingFactor * 1.167), h: self.swingLeft[self.swingPhase].h * (meshBox.scalingFactor * 1.167) },
+            "right" => FRect { x: renderX, y: renderY, w: self.swingRight[self.swingPhase].w * (meshBox.scalingFactor * 1.167), h: self.swingRight[self.swingPhase].h * (meshBox.scalingFactor * 1.167) },
             _ => FRect::new(0.0, 0.0, 0.0, 0.0),
         };
 
@@ -516,8 +529,8 @@ impl enemy {
         if !self.render{
             return;
         }
-        self.hitBox.x = (self.x - meshBox.x) * 6.0;
-        self.hitBox.y = (self.y - meshBox.y) * 6.0;
+        self.hitBox.x = (self.x - meshBox.x) * meshBox.scalingFactor;
+        self.hitBox.y = (self.y - meshBox.y) * meshBox.scalingFactor;
 
         let rectSet = match self.direction.as_str() {
             "up" => &self.enemyUp,
@@ -527,8 +540,8 @@ impl enemy {
             _ => &self.enemyDown
         };
 
-        self.hitBox.w = rectSet[self.walkingPhase].w * 6.0;
-        self.hitBox.h = rectSet[self.walkingPhase].h * 6.0;
+        self.hitBox.w = rectSet[self.walkingPhase].w * meshBox.scalingFactor;
+        self.hitBox.h = rectSet[self.walkingPhase].h * meshBox.scalingFactor;
 
         self.hitBox.x -= self.hitBox.w / 2.0;
         self.hitBox.y -= self.hitBox.h / 2.0;
@@ -543,7 +556,7 @@ impl enemy {
             self.render = true;
         }
     }
-    pub fn updatePosition(&mut self, x: f32, y: f32, backgroundTexture: &Texture) {
+    pub fn updatePosition(&mut self, x: f32, y: f32, backgroundTexture: &Texture, meshBox: &meshBox) {
         self.x += x;
         self.y += y;
 
@@ -553,10 +566,10 @@ impl enemy {
         if self.y < 0.0 {
             self.y = 0.0;
         }
-        if self.x + self.hitBox.w / 6.0 > backgroundTexture.width() as f32 {
+        if self.x + self.hitBox.w / meshBox.scalingFactor > backgroundTexture.width() as f32 {
             self.x = backgroundTexture.width() as f32 - self.hitBox.w;
         }
-        if self.y + self.hitBox.h / 6.0 > backgroundTexture.height() as f32 {
+        if self.y + self.hitBox.h / meshBox.scalingFactor > backgroundTexture.height() as f32 {
             self.y = backgroundTexture.height() as f32 - self.hitBox.h;
         }
     }

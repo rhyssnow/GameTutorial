@@ -33,10 +33,10 @@ impl trigger {
     }
     pub fn trigger(&mut self, meshBox: &mut meshBox, mainCharacter: &mut mainCharacter, enemies: &mut Vec<enemy>, bosses: &mut Vec<boss>, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &mut Window, running: &mut bool, alive: &mut bool, saveLocation: String) {
         let hitbox = FRect::new(
-            (self.area.x - meshBox.x) * 6.0,
-            (self.area.y - meshBox.y) * 6.0,
-            self.area.w *6.0,
-            self.area.h*6.0
+            (self.area.x - meshBox.x) * meshBox.scalingFactor,
+            (self.area.y - meshBox.y) * meshBox.scalingFactor,
+            self.area.w *meshBox.scalingFactor,
+            self.area.h*meshBox.scalingFactor
         );
 
         match self.triggerType.as_str() {
@@ -110,10 +110,10 @@ fn impassableOneWay (mainCharacter: &mut mainCharacter, hitBox: FRect, enemies: 
         for enemy in enemies.iter_mut() {
             if hitboxDetector(hitBox, enemy.hitBox) {
                 match direction.as_str() {
-                    "up" => enemy.y = ((hitBox.y + hitBox.h + enemy.hitBox.h / 2.0) + meshBox.y * 6.0) / 6.0,
-                    "down" => enemy.y = ((hitBox.y - enemy.hitBox.h / 2.0) + meshBox.y * 6.0) / 6.0,
-                    "left" => enemy.x = ((hitBox.x + hitBox.w + enemy.hitBox.h / 2.0) + meshBox.x * 6.0) / 6.0,
-                    "right" => enemy.x = ((hitBox.x - enemy.hitBox.w/2.0) + meshBox.x * 6.0) / 6.0,
+                    "up" => enemy.y = ((hitBox.y + hitBox.h + enemy.hitBox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor,
+                    "down" => enemy.y = ((hitBox.y - enemy.hitBox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor,
+                    "left" => enemy.x = ((hitBox.x + hitBox.w + enemy.hitBox.h / 2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor,
+                    "right" => enemy.x = ((hitBox.x - enemy.hitBox.w/2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor,
                     _ => {}
                 };
             }
@@ -123,10 +123,10 @@ fn impassableOneWay (mainCharacter: &mut mainCharacter, hitBox: FRect, enemies: 
         for boss in bosses.iter_mut() {
             if hitboxDetector(hitBox, boss.hitbox) {
                 match direction.as_str() {
-                    "up" => boss.y = ((hitBox.y + hitBox.h + boss.hitbox.h / 2.0) + meshBox.y * 6.0) / 6.0,
-                    "down" => boss.y = ((hitBox.y - boss.hitbox.h / 2.0) + meshBox.y * 6.0) / 6.0,
-                    "left" => boss.x = ((hitBox.x + hitBox.w + boss.hitbox.h / 2.0) + meshBox.x * 6.0) / 6.0,
-                    "right" => boss.x = ((hitBox.x - boss.hitbox.w/2.0) + meshBox.x * 6.0) / 6.0,
+                    "up" => boss.y = ((hitBox.y + hitBox.h + boss.hitbox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor,
+                    "down" => boss.y = ((hitBox.y - boss.hitbox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor,
+                    "left" => boss.x = ((hitBox.x + hitBox.w + boss.hitbox.h / 2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor,
+                    "right" => boss.x = ((hitBox.x - boss.hitbox.w/2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor,
                     _ => {}
                 };
             }
@@ -182,17 +182,17 @@ fn impassable (mainCharacter: &mut mainCharacter, hitBox: FRect, enemies: &mut V
 
                 if leftMain > left - (enemy.hitBox.w - enemy.speed * 12.0 + 1.0) && rightMain < right + (enemy.hitBox.w - enemy.speed * 12.0 + 1.0) {
                     if bottomMain > top && bottomMain < bottom {
-                        enemy.y = ((hitBox.y - enemy.hitBox.h / 2.0) + meshBox.y * 6.0) / 6.0;
+                        enemy.y = ((hitBox.y - enemy.hitBox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                     if topMain < bottom && topMain > top {
-                        enemy.y = ((hitBox.y + hitBox.h + enemy.hitBox.h / 2.0) + meshBox.y * 6.0) / 6.0;
+                        enemy.y = ((hitBox.y + hitBox.h + enemy.hitBox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                 } else if topMain > top - (enemy.hitBox.h - enemy.speed * 12.0 + 1.0) && bottomMain < bottom + (enemy.hitBox.h - enemy.speed * 12.0 + 1.0) {
                     if leftMain > left && leftMain < right {
-                        enemy.x = ((hitBox.x + hitBox.w + enemy.hitBox.h / 2.0) + meshBox.x * 6.0) / 6.0;
+                        enemy.x = ((hitBox.x + hitBox.w + enemy.hitBox.h / 2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                     if rightMain < right && rightMain > left {
-                        enemy.x = ((hitBox.x - enemy.hitBox.w/2.0) + meshBox.x * 6.0) / 6.0;
+                        enemy.x = ((hitBox.x - enemy.hitBox.w/2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                 }
             }
@@ -213,17 +213,17 @@ fn impassable (mainCharacter: &mut mainCharacter, hitBox: FRect, enemies: &mut V
 
                 if leftMain > left - (boss.hitbox.w - boss.speed * 18.0 + 1.0) && rightMain < right + (boss.hitbox.w - boss.speed * 18.0 + 1.0) {
                     if bottomMain > top && bottomMain < bottom {
-                        boss.y = ((hitBox.y - boss.hitbox.h / 2.0) + meshBox.y * 6.0) / 6.0;
+                        boss.y = ((hitBox.y - boss.hitbox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                     if topMain < bottom && topMain > top {
-                        boss.y = ((hitBox.y + hitBox.h + boss.hitbox.h / 2.0) + meshBox.y * 6.0) / 6.0;
+                        boss.y = ((hitBox.y + hitBox.h + boss.hitbox.h / 2.0) + meshBox.y * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                 } else if topMain > top - (boss.hitbox.h - boss.speed * 12.0 + 1.0) && bottomMain < bottom + (boss.hitbox.h - boss.speed * 12.0 + 1.0) {
                     if leftMain > left && leftMain < right {
-                        boss.x = ((hitBox.x + hitBox.w + boss.hitbox.h / 2.0) + meshBox.x * 6.0) / 6.0;
+                        boss.x = ((hitBox.x + hitBox.w + boss.hitbox.h / 2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                     if rightMain < right && rightMain > left {
-                        boss.x = ((hitBox.x - boss.hitbox.w/2.0) + meshBox.x * 6.0) / 6.0;
+                        boss.x = ((hitBox.x - boss.hitbox.w/2.0) + meshBox.x * meshBox.scalingFactor) / meshBox.scalingFactor;
                     }
                 }
             }

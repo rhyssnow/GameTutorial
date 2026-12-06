@@ -33,11 +33,13 @@ fn main() {
         let mut textureVec = Vec::new();
 
         let mut saveLocation = "src/Metadata/".to_string() + UILoop(&mut renderer, &window, &mut textureVec, &mut running).as_str();
-        if !exists(saveLocation.clone()).unwrap() {
+        if !exists(saveLocation.clone()).unwrap() && saveLocation.contains("save") {
             copy_dir_all("src/Metadata/ogSave", saveLocation.clone()).unwrap();
+        } else {
+            std::process::exit(0);
         }
         saveLocation.push('/');
-        
+
         textureVec.clear();
 
         let surfaceMain = Surface::load_png("src/Assets/gameCharacter.png").unwrap();
@@ -74,7 +76,7 @@ fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut V
     textureFore.set_scale_mode(sdl3::render::ScaleMode::Nearest);
     textureVec.push(textureFore);
 
-    let meshBox = meshBox::new(0.0, 0.0, window.size_in_pixels().0 as f32, window.size_in_pixels().1 as f32, 4);
+    let meshBox = meshBox::new(0.0, 0.0, 4, window);
 
     let mut newEnv = false;
 
@@ -85,14 +87,14 @@ fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut V
 
         renderer.set_draw_color(Color::RGB(20, 0, 20));
         renderer.present();
-        renderer.clear()
+        renderer.clear();
     }
 
     pixelUI.scene
 }
 
 fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &mut Vec<Texture>, mainCharacter: mainCharacter, environmentFile: String, startX: f32, startY: f32, running: &mut bool, saveLocation: String) {
-    let environment = createEnvironmentFromJson(saveLocation.clone() + &*environmentFile+ ".json", textureVec, renderer, saveLocation.clone());
+    let environment = createEnvironmentFromJson(saveLocation.clone() + &*environmentFile+ ".json", textureVec, renderer, window, saveLocation.clone());
 
     let mut parentFunc = false;
     let backgroundLocation = environment.0[1].clone();
@@ -118,11 +120,11 @@ fn gameLoop(renderer: &mut WindowCanvas, window: &mut Window, mut textureVec: &m
     let mut meshBox = environment.1;
     meshBox.x = startX;
     if meshBox.x == -1.0{
-        meshBox.x = textureVec[meshBox.texturePos].width() as f32 - window.size_in_pixels().0 as f32 / 6.0;
+        meshBox.x = textureVec[meshBox.texturePos].width() as f32 - window.size_in_pixels().0 as f32 / meshBox.scalingFactor;
     }
     meshBox.y = startY;
     if meshBox.y == -1.0{
-        meshBox.y =  textureVec[meshBox.texturePos].height() as f32 - window.size_in_pixels().1 as f32 / 6.0;
+        meshBox.y =  textureVec[meshBox.texturePos].height() as f32 - window.size_in_pixels().1 as f32 / meshBox.scalingFactor;
     }
     meshBox.respawnCoords = (startX, startY);
 

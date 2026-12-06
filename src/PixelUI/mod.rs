@@ -79,16 +79,16 @@ impl pixelUI {
                 let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
                 let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
 
-                let h = 330.0;
-                let w = h*0.4*6.0;
-                let y = -30.0 ;
+                let h = 55.0;
+                let w = h*0.4*meshBox.scalingFactor;
+                let y = -5.0 ;
                 let x = (meshBox.width - w)/2.0;
 
                 let textHitbox = FRect::new(
-                    x * (window.size_in_pixels().0 as f32 / meshBox.width),
-                    y * (window.size_in_pixels().1 as f32 / meshBox.height),
-                    w * (window.size_in_pixels().0 as f32 / meshBox.width),
-                    h * (window.size_in_pixels().1 as f32 / meshBox.height)
+                    x * meshBox.scalingFactor,
+                    y * meshBox.scalingFactor,
+                    w * meshBox.scalingFactor,
+                    h * meshBox.scalingFactor
                 );
 
                 let textSurface = font.render("Beacon").blended(Color::RGB(255, 255, 185)).unwrap();
@@ -105,16 +105,16 @@ impl pixelUI {
                 let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
                 let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
 
-                let h = 130.0;
+                let h = 21.67;
                 let w = h*0.3*8.0;
-                let y = 15.0;
+                let y = 2.5;
                 let x = (meshBox.width - w)/2.0;
 
                 let textHitbox = FRect::new(
-                    x * (window.size_in_pixels().0 as f32 / meshBox.width),
-                    y * (window.size_in_pixels().1 as f32 / meshBox.height),
-                    w * (window.size_in_pixels().0 as f32 / meshBox.width),
-                    h * (window.size_in_pixels().1 as f32 / meshBox.height)
+                    x * meshBox.scalingFactor,
+                    y * meshBox.scalingFactor,
+                    w * meshBox.scalingFactor,
+                    h * meshBox.scalingFactor
                 );
                 let textSurface = font.render("Settings").blended(Color::RGB(255, 255, 185)).unwrap();
                 let textTexture = renderer.create_texture_from_surface(&textSurface).unwrap();
@@ -130,16 +130,16 @@ impl pixelUI {
                 let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
                 let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
 
-                let h = 130.0;
+                let h = 21.67;
                 let w = h*0.4*5.0;
-                let y = 15.0;
+                let y = 2.5;
                 let x = (meshBox.width - w)/2.0;
 
                 let textHitbox = FRect::new(
-                    x * (window.size_in_pixels().0 as f32 / meshBox.width),
-                    y * (window.size_in_pixels().1 as f32 / meshBox.height),
-                    w * (window.size_in_pixels().0 as f32 / meshBox.width),
-                    h * (window.size_in_pixels().1 as f32 / meshBox.height)
+                    x * meshBox.scalingFactor,
+                    y * meshBox.scalingFactor,
+                    w * meshBox.scalingFactor,
+                    h * meshBox.scalingFactor
                 );
                 let textSurface = font.render("Saves").blended(Color::RGB(255, 255, 185)).unwrap();
                 let textTexture = renderer.create_texture_from_surface(&textSurface).unwrap();
@@ -170,10 +170,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
         "home" => {
             sceneButtons.push(sceneButton::new(
                 "play".to_string(),
-                120.0,
-                300.0,
-                300.0,
-                70.0,
+                20.0,
+                50.0,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Play".to_string(),
                 renderer,
@@ -182,10 +182,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             sceneButtons.push(sceneButton::new(
                 "settings".to_string(),
-                120.0,
-                400.0,
-                400.0,
-                70.0,
+                20.0,
+                66.67,
+                66.67,
+                11.67,
                 textureVec.len(),
                 "Settings".to_string(),
                 renderer,
@@ -210,10 +210,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
         "settings" => {
             sceneButtons.push(sceneButton::new(
                 "home".to_string(),
-                100.0,
-                60.0,
-                300.0,
-                70.0,
+                16.67,
+                10.0,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Return".to_string(),
                 renderer,
@@ -224,10 +224,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
         "play" => {
             sceneButtons.push(sceneButton::new(
                 "home".to_string(),
-                100.0,
-                60.0,
-                300.0,
-                70.0,
+                16.67,
+                10.0,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Return".to_string(),
                 renderer,
@@ -236,10 +236,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             sceneButtons.push(sceneButton::new(
                 "save1".to_string(),
-                300.0,
-                260.0,
-                300.0,
-                70.0,
+                50.0,
+                43.33,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Save 1".to_string(),
                 renderer,
@@ -248,10 +248,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             deleteButtons.push(deleteButton::new(
                 "save1".to_string(),
-                300.0,
-                360.0,
-                300.0,
-                70.0,
+                50.0,
+                60.0,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Delete".to_string(),
                 renderer,
@@ -260,10 +260,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             sceneButtons.push(sceneButton::new(
                 "save2".to_string(),
-                1320.0,
-                260.0,
-                300.0,
-                70.0,
+                220.0,
+                43.33,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Save 2".to_string(),
                 renderer,
@@ -272,10 +272,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             deleteButtons.push(deleteButton::new(
                 "save2".to_string(),
-                1320.0,
-                360.0,
-                300.0,
-                70.0,
+                220.0,
+                60.0,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Delete".to_string(),
                 renderer,
@@ -284,10 +284,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             sceneButtons.push(sceneButton::new(
                 "save3".to_string(),
-                300.0,
-                660.0,
-                300.0,
-                70.0,
+                50.0,
+                110.0,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Save 3".to_string(),
                 renderer,
@@ -296,10 +296,10 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             deleteButtons.push(deleteButton::new(
                 "save3".to_string(),
-                300.0,
-                760.0,
-                300.0,
-                70.0,
+                50.0,
+                126.67,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Delete".to_string(),
                 renderer,
@@ -308,22 +308,22 @@ fn buildScene(sceneButtons: &mut Vec<sceneButton>, deleteButtons: &mut Vec<delet
             ));
             sceneButtons.push(sceneButton::new(
                 "save4".to_string(),
-                1320.0,
-                660.0,
-                300.0,
-                70.0,
+                220.0,
+                110.0,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Save 4".to_string(),
                 renderer,
                 textureVec,
                 &font
             ));
-            sceneButtons.push(sceneButton::new(
+            deleteButtons.push(deleteButton::new(
                 "save4".to_string(),
-                1320.0,
-                760.0,
-                300.0,
-                70.0,
+                220.0,
+                126.67,
+                50.0,
+                11.67,
                 textureVec.len(),
                 "Delete".to_string(),
                 renderer,

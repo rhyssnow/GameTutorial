@@ -27,11 +27,11 @@ fn missileAttack (mainCharacter: &mainCharacter, backgroundTexture: &Texture, me
 
     let speed = 0.7;
     enemy.speed = speed;
-    let mainPosX = mainCharacter.x + meshBox.x * 6.0;
-    let mainPosY = mainCharacter.y + meshBox.y * 6.0;
+    let mainPosX = mainCharacter.x + meshBox.x * meshBox.scalingFactor;
+    let mainPosY = mainCharacter.y + meshBox.y * meshBox.scalingFactor;
 
-    let dx = mainPosX - enemy.x * 6.0;
-    let dy = mainPosY - enemy.y * 6.0;
+    let dx = mainPosX - enemy.x * meshBox.scalingFactor;
+    let dy = mainPosY - enemy.y * meshBox.scalingFactor;
 
     let mut vertical = false;
 
@@ -74,5 +74,5 @@ fn missileAttack (mainCharacter: &mainCharacter, backgroundTexture: &Texture, me
         }
     }
 
-    enemy.updatePosition(mx, my, backgroundTexture);
+    enemy.updatePosition(mx, my, backgroundTexture, meshBox);
 }

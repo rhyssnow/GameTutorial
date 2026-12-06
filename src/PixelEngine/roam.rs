@@ -93,7 +93,7 @@ fn squareRoam (enemy: &mut enemy, roamArea: &FRect, mut movePoint: &mut i32, bac
         }
     }
 
-    enemy.updatePosition(mx, my, backgroundTexture);
+    enemy.updatePosition(mx, my, backgroundTexture, meshBox);
 
     if dx < 1.0 && dx > -1.0 && dy < 1.0 && dy > -1.0 {
         *movePoint += 1;
@@ -102,10 +102,10 @@ fn squareRoam (enemy: &mut enemy, roamArea: &FRect, mut movePoint: &mut i32, bac
         }
     }
     let hitbox = FRect::new(
-        (roamArea.x - 25.0 - meshBox.x) * 6.0,
-        (roamArea.y - 25.0 - meshBox.y) * 6.0,
-        (roamArea.w + 50.0) * 6.0,
-        (roamArea.h + 50.0) * 6.0,
+        (roamArea.x - 25.0 - meshBox.x) * meshBox.scalingFactor,
+        (roamArea.y - 25.0 - meshBox.y) * meshBox.scalingFactor,
+        (roamArea.w + 50.0) * meshBox.scalingFactor,
+        (roamArea.h + 50.0) * meshBox.scalingFactor,
     );
     if hitboxDetector(hitbox, mainCharacter.hitBox) {
         enemy.roam = false;

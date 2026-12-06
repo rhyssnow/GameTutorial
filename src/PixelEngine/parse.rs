@@ -2,6 +2,7 @@ use std::fs;
 use sdl3::render::{Texture, WindowCanvas};
 use serde_json::Value;
 use sdl3::render::FRect;
+use sdl3::video::Window;
 use crate::PixelEngine::attack::attacks;
 use crate::PixelEngine::basic::{enemy, hazard, mainCharacter, meshBox};
 use crate::PixelEngine::bosses::boss;
@@ -19,7 +20,7 @@ pub fn loadSaveFromJson (path: String) -> (mainCharacter, String, f32, f32) {
     (mainCharacter, path.to_string(), data["x"].as_f64().unwrap() as f32, data["y"].as_f64().unwrap() as f32)
 }
 
-pub fn createEnvironmentFromJson (file: String, trueTextureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, saveLocation: String) -> (Vec<String>, meshBox, Vec<enemy>, Vec<trigger>, Vec<hazard>, Vec<object>, Vec<boss>) {
+pub fn createEnvironmentFromJson (file: String, trueTextureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, saveLocation: String) -> (Vec<String>, meshBox, Vec<enemy>, Vec<trigger>, Vec<hazard>, Vec<object>, Vec<boss>) {
     let meshBox: meshBox;
     let mut textureVec = Vec::new();
     let mut enemies = Vec::new();
@@ -57,7 +58,7 @@ pub fn createEnvironmentFromJson (file: String, trueTextureVec: &mut Vec<Texture
             hazardVec.push(hazard::new(hazard["damage"].as_f64().unwrap() as f32, hazardArea));
         }
     }
-    meshBox = meshBox::new(0.0, 0.0, 0.0, 0.0, 1+trueTextureVec.len());
+    meshBox = meshBox::new(0.0, 0.0,1+trueTextureVec.len(), window);
 
     let content = fs::read_to_string(saveLocation.clone() + "enemies.json").unwrap();
     let enemyData: Value = serde_json::from_str(&content).unwrap();

@@ -19,7 +19,7 @@ use crate::PixelEngine::bosses::boss;
 use crate::PixelEngine::objects::object;
 
 pub struct pixelEngine {
-    meshBox: meshBox,
+    pub(crate) meshBox: meshBox,
     pub(crate) mainCharacter: mainCharacter,
     enemies: Vec<enemy>,
     pub(crate) triggers: Vec<trigger::trigger>,
@@ -221,16 +221,16 @@ impl pixelEngine {
             damageMaincharacter(&mut self.mainCharacter, window, enemy.hitBox, enemy.damage, &mut self.alive);
             if hitboxDetector(enemy.hitBox, self.mainCharacter.swordAttack.hitBox) {
                 let speed = 1.0;
-                let mainPosX = self.mainCharacter.x + self.meshBox.x * 6.0;
-                let mainPosY = self.mainCharacter.y + self.meshBox.y * 6.0;
+                let mainPosX = self.mainCharacter.x + self.meshBox.x * self.meshBox.scalingFactor;
+                let mainPosY = self.mainCharacter.y + self.meshBox.y * self.meshBox.scalingFactor;
 
-                let dx = mainPosX - enemy.x * 6.0;
-                let dy = mainPosY - enemy.y * 6.0;
+                let dx = mainPosX - enemy.x * self.meshBox.scalingFactor;
+                let dy = mainPosY - enemy.y * self.meshBox.scalingFactor;
 
                 let m = movementCalculator(dx, dy, speed);
 
                 enemy.health -= self.mainCharacter.stats.damage;
-                enemy.updatePosition(-m.0, -m.1, &textureVec[self.meshBox.texturePos]);
+                enemy.updatePosition(-m.0, -m.1, &textureVec[self.meshBox.texturePos], &self.meshBox);
                 enemy.timeSinceHit = Instant::now();
             }
             enemy.update();
@@ -283,10 +283,9 @@ impl pixelEngine {
     pub fn render(&mut self, textureVec: &Vec<Texture>, renderer: &mut WindowCanvas, window: &Window) {
         renderer.set_draw_color(Color::RGB(50, 155, 50));
 
-        let backgroundRenderArea = FRect::new(0.0, 0.0, window.size_in_pixels().0 as f32, window.size_in_pixels().1 as f32);
         let crestRenderArea = FRect::new(0.0, 0.0, 104.0, 115.0);
 
-        self.meshBox.render(textureVec, renderer, Some(backgroundRenderArea));
+        self.meshBox.render(textureVec, renderer, window, false, &mut self.mainCharacter);
 
         let mut renderThings = Vec::new();
         if self.mainCharacter.render {
@@ -309,7 +308,7 @@ impl pixelEngine {
             renderThings.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());
             for thing in renderThings {
                 match thing.2 {
-                    0 => self.mainCharacter.render(textureVec, renderer),
+                    0 => self.mainCharacter.render(textureVec, renderer, &self.meshBox),
                     1 => self.enemies[thing.0].render(textureVec, renderer, &mut self.meshBox),
                     2 => self.bosses[thing.0].render(textureVec, renderer, &mut self.meshBox),
                     3 => self.objects[thing.0].render(renderer, &self.meshBox, textureVec, window, &self.mainCharacter),
@@ -318,8 +317,8 @@ impl pixelEngine {
             }
         }
 
-        self.mainCharacter.swordAttack.render(renderer, self.mainCharacter.hitBox, textureVec);
-        self.meshBox.renderForeground(textureVec, renderer, backgroundRenderArea);
+        self.mainCharacter.swordAttack.render(renderer, self.mainCharacter.hitBox, textureVec, &self.meshBox);
+        self.meshBox.renderForeground(textureVec, renderer, false);
         self.mainCharacter.stats.render(renderer);
 
         renderer.copy(&textureVec[self.mainCharacter.stats.texturePos], None, crestRenderArea).unwrap();
