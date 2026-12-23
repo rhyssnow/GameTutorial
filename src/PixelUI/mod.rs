@@ -2,6 +2,7 @@ use std::path::Path;
 use sdl3::mouse::MouseButton;
 use sdl3::pixels::Color;
 use sdl3::render::{FRect, Texture, WindowCanvas};
+use sdl3::ttf::Font;
 use sdl3::video::Window;
 use crate::PixelEngine::basic::meshBox;
 use crate::PixelUI::button::{buttonTrait, deleteButton, sceneButton};
@@ -72,18 +73,14 @@ impl pixelUI {
         }
     }
 
-    pub fn render (&mut self, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, meshBox: &mut meshBox) {
+    pub fn render (&mut self, textureVec: &mut Vec<Texture>, renderer: &mut WindowCanvas, window: &Window, meshBox: &mut meshBox, dovesFont: Font, cowFont: Font) {
         meshBox.render(textureVec, renderer, window, true, None);
         match self.scene.as_str() {
             "home" => {
-                let path = Path::new("src/Assets/pixel-cowboy2.ttf"); //here
-                let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
-                let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
-
-                let h = 55.0;
+                let h = 50.0;
                 let w = h*0.4*6.0;
-                let y = -5.0;
-                let x = (meshBox.width - w)/2.0;
+                let y = -2.5;
+                let x = 20.0;
 
                 let textHitbox = FRect::new(
                     x * meshBox.scalingFactor,
@@ -92,7 +89,7 @@ impl pixelUI {
                     h * meshBox.scalingFactor
                 );
 
-                let textSurface = font.render("Beacon").blended(Color::RGB(255, 255, 185)).unwrap();
+                let textSurface = cowFont.render("Beacon").blended(Color::RGB(255, 255, 185)).unwrap();
                 let textTexture = renderer.create_texture_from_surface(&textSurface).unwrap();
 
                 renderer.copy(&textTexture, None, textHitbox).unwrap();
@@ -101,10 +98,6 @@ impl pixelUI {
                 let screenRect = FRect::new(0.0, 0.0, window.size_in_pixels().0 as f32, window.size_in_pixels().1 as f32);
                 renderer.set_draw_color(Color::RGBA(0, 0, 0, 100));
                 renderer.fill_rect(screenRect).unwrap();
-
-                let path = Path::new("src/Assets/DovesTypeText-Regular.ttf"); //here
-                let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
-                let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
 
                 let h = 21.67;
                 let w = h*0.3*8.0;
@@ -117,7 +110,7 @@ impl pixelUI {
                     w * meshBox.scalingFactor,
                     h * meshBox.scalingFactor
                 );
-                let textSurface = font.render("Settings").blended(Color::RGB(255, 255, 185)).unwrap();
+                let textSurface = dovesFont.render("Settings").blended(Color::RGB(255, 255, 185)).unwrap();
                 let textTexture = renderer.create_texture_from_surface(&textSurface).unwrap();
 
                 renderer.copy(&textTexture, None, textHitbox).unwrap();
@@ -126,10 +119,6 @@ impl pixelUI {
                 let screenRect = FRect::new(0.0, 0.0, window.size_in_pixels().0 as f32, window.size_in_pixels().1 as f32);
                 renderer.set_draw_color(Color::RGBA(0, 0, 0, 100));
                 renderer.fill_rect(screenRect).unwrap();
-
-                let path = Path::new("src/Assets/DovesTypeText-Regular.ttf"); //here
-                let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
-                let font = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
 
                 let h = 21.67;
                 let w = h*0.4*5.0;
@@ -142,7 +131,7 @@ impl pixelUI {
                     w * meshBox.scalingFactor,
                     h * meshBox.scalingFactor
                 );
-                let textSurface = font.render("Saves").blended(Color::RGB(255, 255, 185)).unwrap();
+                let textSurface = dovesFont.render("Saves").blended(Color::RGB(255, 255, 185)).unwrap();
                 let textTexture = renderer.create_texture_from_surface(&textSurface).unwrap();
 
                 renderer.copy(&textTexture, None, textHitbox).unwrap();

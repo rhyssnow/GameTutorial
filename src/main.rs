@@ -76,12 +76,12 @@ fn main() {
 fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut Vec<Texture>,running: &mut bool) -> String {
     let mut pixelUI = pixelUI::new(textureVec, renderer);
 
-    let surfaceMain = Surface::load_png("src/Assets/blank.png").unwrap();
+    let surfaceMain = Surface::load_png("src/Assets/menu.png").unwrap();
     let mut textureMain = renderer.create_texture_from_surface(&surfaceMain).unwrap();
     textureMain.set_scale_mode(sdl3::render::ScaleMode::Nearest);
     textureVec.push(textureMain);
 
-    let surfaceFore = Surface::load_png("src/Assets/blank.png").unwrap();
+    let surfaceFore = Surface::load_png("src/Assets/menu.png").unwrap();
     let mut textureFore = renderer.create_texture_from_surface(&surfaceFore).unwrap();
     textureFore.set_scale_mode(sdl3::render::ScaleMode::Nearest);
     textureVec.push(textureFore);
@@ -93,7 +93,16 @@ fn UILoop (renderer: &mut WindowCanvas, window: & Window, mut textureVec: &mut V
     while *running && !pixelUI.start {
         pixelUI.input(running, window, &meshBox);
         pixelUI.update(&mut newEnv, textureVec, renderer);
-        pixelUI.render(textureVec, renderer, window, &mut meshBox);
+
+        let path = Path::new("src/Assets/DovesTypeText-Regular.ttf"); //here
+        let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
+        let doveFont = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
+
+        let path = Path::new("src/Assets/pixel-cowboy2.ttf"); //here
+        let ttfContext = sdl3::ttf::init().map_err(|e| e.to_string()).unwrap();
+        let cowFont = ttfContext.load_font(path, 100.0).expect("SDL_TTF failed to load font.");
+        
+        pixelUI.render(textureVec, renderer, window, &mut meshBox, doveFont, cowFont);
 
         renderer.set_draw_color(Color::RGB(20, 0, 20));
         renderer.present();
